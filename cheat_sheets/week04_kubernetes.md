@@ -1,6 +1,6 @@
 # Week 4 cheat sheet: Kubernetes
 
-Fill from memory (Thu Nov 12). Rewrite from blank (Sun Nov 15). Compare with K-h in `week_packs/week04_kubernetes.md` and mark what you missed.
+Fill from memory on Thursday. Rewrite from blank on Sunday. Compare with K-h in `week_packs/week04_kubernetes.md` and mark what you missed.
 
 Matched: ___ / ___ key points (target ≥ 80%)
 

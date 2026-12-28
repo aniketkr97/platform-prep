@@ -1,8 +1,8 @@
 # WEEK PACK — Week 4: Kubernetes
 
-Infra layer: scheduler, kubelet, probes, requests and limits, QoS, HPA, KEDA · Code: heaps as schedulers, regret greedy, ordered sets · Design: multi-tenant Kubernetes platform · Story: Kubernetes fleet upgrade
+Infra layer: scheduler, kubelet, probes, requests and limits, QoS, HPA, KEDA · Script: manifest policy checker · Design: multi-tenant Kubernetes platform · Story: Kubernetes fleet upgrade
 
-**Rule for this file:** do every section cold first. Every answer, note, hint and reference is in the **ANSWER KEY** at the bottom. Don't scroll down until you've attempted the section. There is no LeetCode code anywhere in this file, and no template code either: problems go through the hint ladder one rung at a time, and the template drill is graded on your own file.
+**Rule for this file:** do every section cold first. Every answer, note, hint and reference is in the **ANSWER KEY** at the bottom. Don't scroll down until you've attempted the section.
 
 Lab starter files (working manifests you break on purpose, no answers): `week_packs/week04_lab/`.
 
@@ -10,56 +10,17 @@ Lab starter files (working manifests you break on purpose, no answers): `week_pa
 
 ## 0. This week's plan
 
-### 0a. Dates
+Reviews first every morning, then the day's row. Days are a sequence, not calendar dates, so you can start this pack on any day.
 
-The plan puts Week 4 on Nov 2–8, but the Week 3 pack (made today, Nov 1) runs Week 3 on **Mon Nov 2 – Sun Nov 8**. So this pack runs **Mon Nov 9 – Sun Nov 15**. If you'd rather start Week 4 tomorrow, tell me and I'll shift every date back a week.
-
-**Knock-on:** Gate 2 (planned Sat Nov 21) tests Weeks 4–6. With the one-week shift, the suggested new date is **Sat Nov 28**.
-
-**Tools:** `kind`, `kubectl` and `docker` aren't installed on this Mac yet. Step 0 of the lab (§c) installs them. Do it Monday night.
-
-**Unknown backlog:** I still have no redo results for Weeks 1–3. The review counts below assume every Week 3 redo is Clean. Tell me each result and I'll recount before Monday.
-
-### 0b. This week's problems
-
-| # | Problem | Diff | Role | Your history (LeetCode, Oct 6) | How it's run |
-| --- | --- | --- | --- | --- | --- |
-| 215 | Kth Largest Element in an Array | M | Core | Apr 2026, **7 submits (shaky)** | Cold redo, ≤ 25 min, **first in its day** |
-| 56 | Merge Intervals | M | Core | Aug 2026, **16 submits (shaky)** | Cold redo, ≤ 25 min, **first in its day** |
-| 253 | Meeting Rooms II (Premium; free mirror: LintCode 919) | M | Core | **Nov 2024**, 3 submits (fading) | Cold redo, ≤ 25 min |
-| 295 | Find Median from Data Stream | H | Core | Sep 2025, **last result WA → counts as new** | First try, 50 min |
-| 1834 | Single-Threaded CPU | M | Required · **Learn** | New | Learn row: 40 min alone |
-| 630 | Course Schedule III | H | Required · **Learn** | New | Learn row: 40 min alone, 50 total |
-| 220 | Contains Duplicate III | H | Required · **Learn** | New | Learn row: 40 min alone, 50 total |
-| 355 | Design Twitter | M | Required · practical | New | First try, 35 min + follow-up aloud |
-| 1882 | (Friday check: don't open it before Friday) | M | Check | New | 45 min, alone, no hints, Friday |
-
-⚠ **The coding page's three Week 4 templates are worked solutions to 1834, 630 and 220.** Don't open the Week 4 templates on the coding page until all three first tries are done, or they count as "Needed the solution". Monday's drill (§d0) uses two generic templates instead.
-
-⚠ **Don't open 2402 or 1851 before Saturday.** One of them is the mock's coding problem.
-
-### 0c. Day by day
-
-| Day | Reviews first | Infra / apply | Code | Other |
-| --- | --- | --- | --- | --- |
-| **Mon Nov 9** | W3: 124, 102, 98, 1114 (R2) = 4 | §a warm-up cold (10) → §b questions cold → read → K-b (45) | §d0 template drill (15) → **1834** (Learn, 40) | Lab Step 0 tonight (20) |
-| **Tue Nov 10** | 1834 (R1) · W3: 2581 (R2) = 2 | §c labs 1–2 (50) | **630** (Learn) → **295** (first try) | Recall warm-up (10) |
-| **Wed Nov 11** | 630, 295 (R1) · W3: mock problem (R2) = 3 | §b2 teach-backs, recorded, no notes (25) · §e Drill 1 (30) | **220** (Learn) → **355** (practical) | — |
-| **Thu Nov 12** | 220, 355 (R1) = 2 | §c labs 3–4 (50) · §h cheat sheet from memory (30) · §k story (20) | **215\***, **56\***, **253** cold redos | — |
-| **Fri Nov 13** | 1834 (R2) · 215, 56, 253 (R1) · W3: 337 (R3) = **5, at the cap** | §f design: your drawing first (40) · §e Drill 2 (30) | **1882** check, 45 min, alone | — |
-| **Sat Nov 14** | 630, 295 (R2) · 1882 (R1) · W3: 968, 236 (R3) = **5** | §j **75-min full-loop mock** · design redrawn from memory (90) · §e Drill 3 timed 20 min · debrief (45) | (mock coding) | — |
-| **Sun Nov 15** | 220, 355 (R2) · mock problem (R1) · W3: 834, 609 (R3) = **5** | Cheat sheet rewritten from memory (30) | Extras (§d2), as many as fit (60) | Plan Week 5 (15) |
-
-\* shaky by history: do these first on Thursday, before 253.
-
-The plan's Tuesday lab slot is 50 minutes, and four labs take about 100, so labs 3–4 go on Thursday. **One Shaky or Failed redo pushes Fri–Sun past the cap of 5.** If that happens, Friday's check still runs (it's the week's test), but Sunday's extras are cancelled.
-
-### 0d. Session rules (same as Weeks 2–3)
-
-- Say **"start 1834"** (or any number) and I log the start time. 60-second approach aloud, brute force first, complexity before code.
-- Hints: one rung per request, only after 25 min stuck. A Learn row gets the full 40 minutes first. No hints at all during the Friday check. If you ask for a solution, you get the next rung instead.
-- I compile your file with `clang++ -std=c++17 -Wall -Wextra` and show compile errors. I never fix or rewrite your code.
-- Marks: first tries **Solved alone / Needed the solution**. Redos **Clean** (first submit, < 25 min, no hint) / **Shaky** (slow, 2+ submits, or one hint) / **Failed**.
+| Day | Do |
+| --- | --- |
+| **Mon** | §a warm-up cold (10) · §b questions cold, then read, then K-b (45) · lab Step 0 (20) |
+| **Tue** | §c labs 1–2 (50) |
+| **Wed** | §b2 teach-backs, recorded, no notes (25) · §e Drill 1 (30) |
+| **Thu** | §c labs 3–4 (50) · §h cheat sheet from memory (30) · §k story (20) |
+| **Fri** | §d scripting exercise (35) · §f design, your drawing first (40) · §e Drill 2 (30) |
+| **Sat** | §j 75-minute full-loop mock · design redrawn from memory (45) · §e Drill 3, timed 20 min · debrief (45) |
+| **Sun** | Cheat sheet rewritten from memory (30) |
 
 ---
 
@@ -373,50 +334,20 @@ Clean up the whole lab: `kind delete cluster --name w4`
 
 ---
 
-## (d) Coding
+## (d) Practical scripting: manifest policy checker
 
-### (d0) Monday template drill (blank file, 15 min, compiled)
+**Exercise:** `scripting/ex04_manifestlint.py` · tests: `scripting/tests/test_ex04.py` · 35 minutes, standard library only.
 
-**Templates (names only, no reference code is given anywhere in this pack):**
-- **W4-T1: Heap with a custom comparator, plus lazy deletion.**
-- **W4-T2: Ordered-set (`std::multiset`) idioms.**
+**Why it's in this week:** It is what an admission policy does, in 60 lines: read objects, find the pod spec, report what breaks the rules.
 
-**Format:**
-1. Timer starts on a blank `w4_templates.cpp`. No notes, no autocomplete, no lookups.
-2. Write both templates and a `main()` with `assert`s that prove the behaviours below. You write the asserts too.
-3. Say "compile" and I run `clang++ -std=c++17 -Wall -Wextra w4_templates.cpp && ./a.out`.
+1. Say the approach and the failure cases aloud before typing (3 min).
+2. Fill in the stub, then run `python3 -m unittest tests.test_ex04 -v` from `scripting/`.
+3. Answer aloud:
+   - Why is the pod spec at a different path for a Pod, a Deployment and a CronJob?
+   - This check could run in CI, at admission, or as a background audit. What does each one miss?
+   - A team needs an exception. How do you grant it without turning the rule off?
 
-**Behaviours your asserts must prove:**
-
-| T1 | T2 |
-| --- | --- |
-| A min-heap of `(priority, id)` pairs pops ties by smaller id | Inserting a duplicate keeps both copies |
-| A max-heap built with a **comparator struct** (not `less<>`) | Erasing **exactly one** copy of a duplicated value |
-| A heap ordered by a **lambda** comparator | Smallest value ≥ x, and "none exists" handled |
-| Lazy deletion: mark an id as removed; a "clean the top" step skips it when it surfaces; the next valid top is correct | Largest value ≤ x, including the case where x is below the minimum |
-| Sums of values up to 1e9 don't overflow | Min and max in O(1) |
-
-**Pass** = under 15:00, zero warnings, every assert passes, no lookup. **Fail** = any of those missed. A failed template goes on the review schedule like a problem (row in §i).
-
-### (d1) Pattern map: the 9 problems
-
-The pattern name is given up front this week because you asked for it. The hint ladders (direction → key insight → skeleton in words) are in **K-d**, one rung at a time, after 25 minutes stuck.
-
-| # | Problem | Pattern | Why it's in Week 4 | One question to answer before coding | First try / redo mark |
-| --- | --- | --- | --- | --- | --- |
-| 215 | Kth Largest | Size-k heap (or quickselect) | The smallest heap problem; the "keep only k" idea is the base of every top-k dashboard | Why does a **min**-heap find the k-th **largest**? | |
-| 56 | Merge Intervals | Sort by start + one-pass merge | Intervals are time windows: maintenance windows, leases, reservations | After sorting, which intervals can a new one possibly overlap? | |
-| 253 | Meeting Rooms II | Min-heap of end times (or sweep line) | A resource allocator: how many slots do concurrent jobs need? | When a meeting starts, which room is the only one worth checking? | |
-| 295 | Median from Data Stream | Two heaps | Streaming percentiles: the p50 of a latency stream | What must be true of the two halves for the median to be O(1)? | |
-| 1834 | Single-Threaded CPU | Event simulation: sort + min-heap + clock | Literally a CPU scheduler: the platform interview's favourite heap problem | When the CPU is free, which tasks are even eligible, and what if none are? | |
-| 630 | Course Schedule III | Regret greedy (max-heap) | "Admit greedily, evict the worst when over budget": admission control | If adding this course makes you late, which earlier choice do you give up, and why is that never worse? | |
-| 220 | Contains Duplicate III | Ordered set over a sliding window | Your thinnest technique (4 ordered-set solves); same idioms as the scheduler's free list | In a window of values, what single query tells you whether anything is within `valueDiff` of x? | |
-| 355 | Design Twitter | k-way merge heap + hash maps | Practical: a feed is a merge of sorted streams (log merging, too) | To get the 10 newest across all followees, how much of each followee's list do you need to look at? | |
-| 1882 | Friday check | **Sealed until Friday** | **Sealed** | **Sealed** | |
-
-### (d2) After-required rows (Thursday leftovers and Sunday extras)
-
-In order: 871, 502, 480, 218, 632, 352, 1797. **Not 2402 or 1851 before Saturday.** Ask me for each one's hint ladder only when you're stuck.
+Hint rungs are at the bottom of `scripting/README.md`. Open one at a time, and only after 20 minutes stuck.
 
 ---
 
@@ -552,8 +483,8 @@ Answer in your routine, out loud, as if to an interviewer: **Clarify → Scope �
 | 6 | Explain | What does KEDA add on top of the HPA? |
 | 7 | Command | A pod keeps restarting and its current logs look clean. How do you find out why the last container died? |
 | 8 | Command | A rollout has stopped progressing. Check it, see both ReplicaSets, and roll it back. |
-| 9 | Template | Write W4-T1 (heap with a custom comparator + lazy deletion) from memory. |
-| 10 | Template | Write W4-T2 (multiset idioms) from memory. |
+| 9 | Command | A pod can't reach a Service by name. What do you check, in order? |
+| 10 | Explain | What are the steps from `kubectl delete pod` to the process being gone, and where do requests get dropped? |
 
 ---
 
@@ -565,25 +496,7 @@ File: `cheat_sheets/week04_kubernetes.md`. Fill it with this pack closed. Then c
 
 ## (i) Review-due table (template)
 
-Dates assume every redo is **Clean** and that the first try happens on its planned day. **Shaky** → same stage again in 2 days. **Failed** → back to Review 1 tomorrow. Rewrite the row's dates when that happens. Reviews 5 and 6 fall after the plan ends (Dec 20). Keep them anyway.
-
-### Problems
-
-| # | First try | Mark | R1 (+1) | Mark | R2 (+3) | Mark | R3 (+7) | Mark | R4 (+14) | Mark | R5 (+30) | R6 (+60) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1834 | Mon Nov 9 | | Tue Nov 10 | | Fri Nov 13 | | Fri Nov 20 | | Fri Dec 4 | | Sun Jan 3 | Thu Mar 4 |
-| 630 | Tue Nov 10 | | Wed Nov 11 | | Sat Nov 14 | | Sat Nov 21 | | Sat Dec 5 | | Mon Jan 4 | Fri Mar 5 |
-| 295 | Tue Nov 10 | | Wed Nov 11 | | Sat Nov 14 | | Sat Nov 21 | | Sat Dec 5 | | Mon Jan 4 | Fri Mar 5 |
-| 220 | Wed Nov 11 | | Thu Nov 12 | | Sun Nov 15 | | Sun Nov 22 | | Sun Dec 6 | | Tue Jan 5 | Sat Mar 6 |
-| 355 | Wed Nov 11 | | Thu Nov 12 | | Sun Nov 15 | | Sun Nov 22 | | Sun Dec 6 | | Tue Jan 5 | Sat Mar 6 |
-| 215\* | Thu Nov 12 | | Fri Nov 13 | | Mon Nov 16 | | Mon Nov 23 | | Mon Dec 7 | | Wed Jan 6 | Sun Mar 7 |
-| 56\* | Thu Nov 12 | | Fri Nov 13 | | Mon Nov 16 | | Mon Nov 23 | | Mon Dec 7 | | Wed Jan 6 | Sun Mar 7 |
-| 253 | Thu Nov 12 | | Fri Nov 13 | | Mon Nov 16 | | Mon Nov 23 | | Mon Dec 7 | | Wed Jan 6 | Sun Mar 7 |
-| 1882 | Fri Nov 13 | | Sat Nov 14 | | Tue Nov 17 | | Tue Nov 24 | | Tue Dec 8 | | Thu Jan 7 | Mon Mar 8 |
-| Mock problem | Sat Nov 14 | | Sun Nov 15 | | Wed Nov 18 | | Wed Nov 25 | | Wed Dec 9 | | Fri Jan 8 | Tue Mar 9 |
-| W4-T1/T2 (only if failed) | Mon Nov 9 | | Tue Nov 10 | | Fri Nov 13 | | Fri Nov 20 | | | | | |
-
-\* For a redo of an old solve, the "First try" column is the first redo; mark it Clean / Shaky / Failed.
+Fill in the dates as you go. **Clean** → next interval · **Shaky** → same stage again in 2 days · **Failed** → back to +1 tomorrow.
 
 ### Concepts (cards, labs, teach-backs, drills, design)
 
@@ -591,19 +504,19 @@ Same 1-3-7-14-30-60 spacing, counted from the first attempt. Mark each Clean / S
 
 | Item | First | Mark | +1 | Mark | +3 | Mark | +7 | Mark | +14 | Mark | +30 | +60 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Cards 1–10 | Sat Nov 14 | | Sun Nov 15 | | Wed Nov 18 | | Wed Nov 25 | | Wed Dec 9 | | Fri Jan 8 | Tue Mar 9 |
-| Lab 1–2 (redo the predictions from memory) | Tue Nov 10 | | Wed Nov 11 | | Sat Nov 14 | | Sat Nov 21 | | Sat Dec 5 | | Mon Jan 4 | Fri Mar 5 |
-| Lab 3–4 (same) | Thu Nov 12 | | Fri Nov 13 | | Mon Nov 16 | | Mon Nov 23 | | Mon Dec 7 | | Wed Jan 6 | Sun Mar 7 |
-| T1 scheduler vs kubelet | Wed Nov 11 | | Thu Nov 12 | | Sun Nov 15 | | Sun Nov 22 | | Sun Dec 6 | | Tue Jan 5 | Sat Mar 6 |
-| T2 requests/limits/QoS | Wed Nov 11 | | Thu Nov 12 | | Sun Nov 15 | | Sun Nov 22 | | Sun Dec 6 | | Tue Jan 5 | Sat Mar 6 |
-| T3 OOMKilled with free memory | Wed Nov 11 | | Thu Nov 12 | | Sun Nov 15 | | Sun Nov 22 | | Sun Dec 6 | | Tue Jan 5 | Sat Mar 6 |
-| Drill 1 CrashLoopBackOff | Wed Nov 11 | | Thu Nov 12 | | Sun Nov 15 | | Sun Nov 22 | | Sun Dec 6 | | Tue Jan 5 | Sat Mar 6 |
-| Drill 2 OOM, free node memory | Fri Nov 13 | | Sat Nov 14 | | Tue Nov 17 | | Tue Nov 24 | | Tue Dec 8 | | Thu Jan 7 | Mon Mar 8 |
-| Drill 3 stuck rollout | Sat Nov 14 | | Sun Nov 15 | | Wed Nov 18 | | Wed Nov 25 | | Wed Dec 9 | | Fri Jan 8 | Tue Mar 9 |
-| Design: multi-tenant platform | Fri Nov 13 | | Sat Nov 14 (redraw) | | Tue Nov 17 | | Tue Nov 24 | | Tue Dec 8 | | Thu Jan 7 | Mon Mar 8 |
-| Story: fleet upgrade | Thu Nov 12 | | Fri Nov 13 | | Mon Nov 16 | | Mon Nov 23 | | Mon Dec 7 | | Wed Jan 6 | Sun Mar 7 |
+| Cards 1–10 | Sat | | | | | | | | | | | |
+| Lab 1–2 (redo the predictions from memory) | Tue | | | | | | | | | | | |
+| Lab 3–4 (same) | Thu | | | | | | | | | | | |
+| T1 scheduler vs kubelet | Wed | | | | | | | | | | | |
+| T2 requests/limits/QoS | Wed | | | | | | | | | | | |
+| T3 OOMKilled with free memory | Wed | | | | | | | | | | | |
+| Drill 1 CrashLoopBackOff | Wed | | | | | | | | | | | |
+| Drill 2 OOM, free node memory | Fri | | | | | | | | | | | |
+| Drill 3 stuck rollout | Sat | | | | | | | | | | | |
+| Design: multi-tenant platform | Fri | | (redraw) | | | | | | | | | |
+| Story: fleet upgrade | Thu | | | | | | | | | | | |
 
-Concept reviews take 2–5 minutes each and don't count toward the 5-problem cap. Do them in the recall warm-up slot.
+Each review takes 2–5 minutes. Do them in the recall warm-up slot.
 
 ---
 
@@ -614,7 +527,7 @@ Mix: about 70% Week 4, 30% Weeks 1–3. I'm the interviewer and run it from the 
 | Time | Block | Content |
 | --- | --- | --- |
 | 0–5 | Intro | Your 90-second intro (Week 1 story) |
-| 5–40 | Coding | One unseen Week 4 Hard. 60-second approach, brute force first, run it on your own tests |
+| 5–40 | Scripting | One small operations script you haven't seen. State the approach in 60 seconds, then write and run it |
 | 40–55 | Design | A 15-minute Week 4 design question |
 | 55–70 | Troubleshooting | One scenario mixing Kubernetes with Weeks 1–3 (Linux, networking, containers) |
 | 70–75 | Your questions | Two questions you'd ask a real interviewer |
@@ -638,7 +551,7 @@ Mix: about 70% Week 4, 30% Weeks 1–3. I'm the interviewer and run it from the 
 1. Where did I stall first, at what minute, and for how long?
 2. What did I know but fail to say?
 3. What did I not know at all?
-4. Which routine step did I skip (coding, design or troubleshooting)?
+4. Which routine step did I skip (scripting, design or troubleshooting)?
 5. One drill per stall, with a date.
 
 ### Mock error-log table
@@ -856,72 +769,6 @@ Timings are approximate. Exact message wording varies a little by Kubernetes ver
 
 ---
 
-## K-d0. Template drill: how it's graded (no reference code, by design)
-
-You pass on your own file: compiles with zero warnings, every assert passes, under 15:00. Check your file against these common slips after the timer stops:
-
-- `priority_queue<T, vector<T>, greater<T>>` is a **min**-heap. The comparator answers "does `a` go *below* `b`?", which is backwards from `sort`.
-- A lambda comparator needs `decltype(cmp)` in the type **and** `cmp` passed to the constructor. In C++17, lambdas aren't default-constructible (C++20 relaxes this for capture-less ones).
-- Lazy deletion: the "clean the top" loop must run before every `top()`, not only after `pop()`. The size you report must exclude marked items.
-- `ms.erase(x)` removes **every** copy; `ms.erase(ms.find(x))` removes one, and `find` returning `end()` must be checked first.
-- Largest ≤ x: `upper_bound(x)` then `prev`. Guard the `begin()` case: `prev(begin())` is undefined behaviour.
-- Max in O(1): `*prev(ms.end())` or `*ms.rbegin()`, only when not empty.
-
----
-
-## K-d. Hint ladders (one rung at a time, only after 25 minutes stuck)
-
-**215 Kth Largest**
-1. You don't need everything sorted, only the boundary of the top k.
-2. A min-heap holding exactly k items: its top is the k-th largest so far, and anything smaller than the top can't be in the top k. O(n log k). Quickselect is O(n) on average but O(n²) worst case, and LeetCode's tests punish a fixed pivot and long runs of duplicates: random pivot plus a three-way partition.
-3. Heap: push each value; if the size passes k, pop; the answer is the top. Quickselect: target position n − k in ascending order; partition around a random pivot into less / equal / greater; recurse only into the part that holds the target.
-
-**56 Merge Intervals**
-1. Sort first. Then one pass.
-2. After sorting by start, a new interval can only overlap the **last merged** one. Touching counts as overlapping (`[1,4]` and `[4,5]` → `[1,5]`). Extend the end with the **max** of the two ends, or a contained interval (`[1,10]`, `[2,3]`) shrinks it. Those two lines are where many-submit histories usually come from.
-3. Sort by start → the result starts with the first interval → for each next one: if it overlaps the result's last, extend that end; otherwise append it.
-
-**253 Meeting Rooms II**
-1. Go through meetings in start order and track which rooms are in use.
-2. The only room worth checking is the one that frees up **earliest**: a min-heap of end times. A room freed at t can host a meeting starting at t. (Sweep-line alternative: +1 at each start, −1 at each end, ends before starts at equal times; the answer is the peak.)
-3. Sort by start → min-heap of end times → for each meeting: if the earliest end ≤ this start, pop it → push this end → the answer is the largest heap size.
-
-**295 Median from Data Stream**
-1. You only need the middle: split the numbers into a lower half and an upper half.
-2. A max-heap for the lower half and a min-heap for the upper. Two invariants after every add: every lower value ≤ every upper value, and the sizes differ by at most one (pick which side holds the extra). Your last result here was WA: check the even-count median (integer division, or overflow from adding two ints).
-3. Add: push to one side → move that side's top to the other (restores ordering) → if the sizes break your rule, move one top back. Find: odd count → the bigger side's top; even → the average of both tops, computed as a double.
-
-**1834 Single-Threaded CPU**
-1. Simulate the clock. At any moment only tasks with enqueue time ≤ now can be picked.
-2. Sort task **indices** by enqueue time. Arrived tasks go in a min-heap keyed by (processing time, index). If the heap is empty, **jump** the clock to the next arrival instead of stepping. The clock can reach about 10¹⁴ (10⁵ tasks × 10⁹), so it needs `long long`.
-3. Sorted indices + a pointer → loop until all n are done: if the heap is empty and the clock is behind the next arrival, jump → push every task that has arrived → pop one, advance the clock by its processing time, record its index.
-
-**630 Course Schedule III**
-1. Visit courses in deadline order, keeping a running total of time used.
-2. Always take the current course. If the total passes its deadline, drop the **longest** course taken so far (it may be this one). Dropping any one course gives the same count, and dropping the longest frees the most time, so it's never worse (exchange argument; say it aloud). Max-heap of durations.
-3. Sort by deadline → for each course: add its duration to the total and the heap → if the total is past this deadline, subtract the heap's max and pop it → the answer is the heap's size.
-
-**220 Contains Duplicate III**
-1. For index i, only the last `indexDiff` values matter: a sliding window of values. You need "the closest value to x in the window", fast.
-2. An ordered set: `lower_bound(x − valueDiff)` is the smallest window value ≥ x − valueDiff; it's a match if it exists and is ≤ x + valueDiff. Do the ± in `long long`. (O(n) alternative: buckets of width valueDiff + 1, where only the same and adjacent buckets can match.)
-3. For each i: query the window → match? return true → insert a[i] → if the window holds more than `indexDiff` values, erase a[i − indexDiff] (one copy) → after the loop, return false.
-
-**355 Design Twitter**
-1. Give every tweet a global, increasing timestamp. Keep each user's tweets in posting order.
-2. The feed = the 10 newest across self + followees = a merge of sorted lists, newest first. Seed a max-heap with each user's newest tweet; pop, then push that user's next-older tweet; stop at 10. O(F + 10 log F) per feed.
-3. Maps: user → list of (time, tweet id); user → set of followees. Post appends. Follow inserts (ignore following yourself); unfollow erases. Feed: seed the heap with the last index of each non-empty list (self included) → pop up to 10, pushing index − 1 while it's ≥ 0. Traps: unfollowing yourself, users who've never posted. Follow-up to say aloud: fan-out on write vs on read, and the hybrid for celebrities.
-
-**1882 (sealed: read only after Friday's check)**
-<details><summary>Open after the check</summary>
-
-Pattern: two heaps, a free pool and a busy pool, plus a clock that jumps (the same loop as 1834, with a second heap).
-1. Servers are either free or busy; task j becomes available at second j.
-2. Free servers in a min-heap by (weight, index); busy ones in a min-heap by (time free, weight, index). Before assigning, move every busy server whose free time ≤ now back to the free heap. If no server is free, jump the clock to the earliest free time. Times need `long long`.
-3. For each task j: clock = max(clock, j) → release finished servers → if none free, clock = earliest free time and release again → take the best free server, assign it, push it busy until clock + duration.
-</details>
-
----
-
 ## K-e. Troubleshooting: interviewer sheets and scoring
 
 **Scoring per drill (out of 6, then mapped to the 1–4 Troubleshooting score):** 1 point per routine step done fully. 6 = 4, 5 = 3, 3–4 = 2, ≤ 2 = 1. A step counts only if you **said** it. In the Week 2 drills, F1, F2, F4, F6 and F7 all skipped Check and Fix, so those two steps get looked at first in the debrief.
@@ -1028,8 +875,8 @@ I critique your drawing against the checklist in §f. These are the facts the cr
 6. KEDA adds event-source triggers (queues, streams, Prometheus, cron) and scale to/from zero. It does 0 ↔ 1 itself and creates an HPA, fed by its metrics adapter, for 1 ↔ N.
 7. `kubectl describe pod <p>` (Last State + Events) · `kubectl get pod <p> -o jsonpath='{.status.containerStatuses[*].lastState.terminated}'` · `kubectl logs <p> --previous`
 8. `kubectl rollout status deploy/<d>` · `kubectl get rs -l app=<d>` · `kubectl describe deploy <d>` (Conditions) · `kubectl rollout undo deploy/<d>`
-9. Your own Monday file, once it passes the §d0 asserts. Grade against K-d0.
-10. Same.
+9. From the pod: `nslookup svc.ns.svc.cluster.local` (DNS) · `kubectl get endpointslices -l kubernetes.io/service-name=svc` (empty = a selector mismatch or no ready pods) · `curl podIP:targetPort` (the app itself) · `curl clusterIP:port` (kube-proxy) · `kubectl get networkpolicy -A` (a default deny, often on DNS egress).
+10. The pod is marked Terminating. **In parallel**, it leaves the EndpointSlices and the kubelet runs `preStop` then sends SIGTERM. After `terminationGracePeriodSeconds` (30 s by default, `preStop` included) comes SIGKILL. Requests drop when the app stops accepting before every proxy has removed the endpoint, so a short `preStop` sleep plus a real SIGTERM handler closes the gap.
 
 ---
 
@@ -1084,7 +931,7 @@ I critique your drawing against the checklist in §f. These are the facts the cr
 
 ## K-j. Mock interviewer sheet (for Claude on Saturday; don't read)
 
-- **Coding (35 min):** 2402 Meeting Rooms III. If 2402 was opened during the week, use 1851. Score: approach in 60 s; brute-force idea stated; two heaps named; `long long` end times unprompted; ties by room id; traces example 1.
+- **Scripting (35 min):** "`kubectl get pods -A -o json` is on stdin. Print every node with the CPU requested on it, in cores, highest first. Skip pods that are finished." Probe: `100m` vs `2` vs `0.5`, containers with no requests, pods with no `nodeName` yet, phases `Succeeded` and `Failed`. Stretch: init containers (the pod's effective request is the larger of the biggest init container and the sum of the app containers). Follow-up: "Requested is 95% and used is 20%. What do you do?"
 - **Design (15 min):** "A queue-consumer fleet processes uploads. Traffic is 0 overnight and 50k messages/min at peak. Design its autoscaling on Kubernetes." Look for: KEDA ScaledObject on queue lag, per-replica target computed from throughput per pod, scale to zero plus the cold-start cost, cooldown, max replicas bounded by downstream capacity and quota, scale-down interrupting in-flight work (graceful shutdown, `terminationGracePeriodSeconds`, or `ScaledJob`), what happens if the metrics source is down (KEDA `fallback`).
 - **Troubleshooting (15 min, Weeks 1–3 heavy):** "After moving a service onto Kubernetes, about 1% of requests are exactly 5 s slower. Only outbound calls by hostname are affected." Hidden: a conntrack insert race when glibc sends A and AAAA queries in parallel from one UDP socket; one reply is dropped and the resolver waits its 5 s timeout. Reveal on request: `conntrack -S` shows `insert_failed` climbing; `ndots:5` in `/etc/resolv.conf` multiplies lookups; `tcpdump` on port 53 shows a query with no answer. Fixes: NodeLocal DNSCache, `single-request-reopen` in `dnsConfig` options (glibc only, not musl/Alpine), FQDNs with a trailing dot, or lower `ndots`.
 

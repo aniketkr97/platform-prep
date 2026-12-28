@@ -1,6 +1,6 @@
 # Week 5 cheat sheet: CI/CD and infrastructure as code
 
-Fill from memory (Thu Nov 19). Rewrite from blank (Sun Nov 22). Compare with K-h in `week_packs/week05_cicd_iac.md` and mark what you missed.
+Fill from memory on Thursday. Rewrite from blank on Sunday. Compare with K-h in `week_packs/week05_cicd_iac.md` and mark what you missed.
 
 Matched: ___ / ___ key points (target ≥ 80%)
 

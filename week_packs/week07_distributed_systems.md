@@ -1,102 +1,28 @@
-# WEEK PACK — Week 7: Distributed systems (light week)
+# WEEK PACK — Week 7: Distributed systems
 
-Infra layer: replication, quorums, Raft, leases, fencing tokens, consistent hashing · Code: state-machine, interval and bitmask DP · Design: distributed lock and lease service (not drawn this week) · Story: a technical disagreement I resolved
+Infra layer: replication, quorums, Raft, leases, fencing tokens, consistent hashing · Script: a lease with fencing tokens · Design: distributed lock and lease service · Story: a technical disagreement I resolved
 
-**Rule for this file:** do every section cold first. Every answer, note, hint and reference is in the **ANSWER KEY** at the bottom. Don't scroll down until you've tried the section. There is no LeetCode solution code anywhere in this file, and no template code either. Problems go through the hint ladder one rung at a time, and the template drill is graded on your own file.
+**Rule for this file:** do every section cold first. Every answer, note, hint and reference is in the **ANSWER KEY** at the bottom. Don't scroll down until you've attempted the section.
 
-**Light week:** weekday blocks only (Mon–Fri). No Friday design, no Saturday mock. Saturday and Sunday are reviews only, because the spacing schedule doesn't pause.
+**Light week:** weekday blocks only. The design is optional and there is no Saturday mock.
 
 Lab files: `week_packs/week07_lab/etcd3.sh` (a helper that starts, kills and restarts a local 3-node etcd cluster; it has no answers in it).
 
 ---
 
-## 0. Reviews first, then this week's plan
+## 0. This week's plan
 
-### 0a. The review pull (made Fri Nov 6, 2026)
+Reviews first every morning, then the day's row. Days are a sequence, not calendar dates, so you can start this pack on any day.
 
-I went through `tracker.md`, `error_log.md`, the Week 3 and 4 packs, and the coding page's seed list. **No redo result has been logged anywhere since Oct 25.** So, going by the record alone, this is what's due:
-
-| From | Problems | Stage | Due since |
-| --- | --- | --- | --- |
-| Week 1 tracker | **3\***, **1\***, **11\***, **49\***, 992, 974, 1248, 933 | Review 1 | Oct 19–21 |
-| Week 1 coding-page seeds | **560\***, **525\*** | First redo of an old solve | Oct 12–14 |
-| Week 2 tracker, old solves | **146\***, **20\***, **71\***, 739 | First redo | Oct 22–25 |
-| Week 2 coding-page seeds | **239\***, **907\***, **875\*** | First redo | Oct 19–21 |
-| Week 2 tracker, first tries | 84, 33 ⚑, 1438, 2398, 410 | Unknown: if you did them, Review 1 is overdue; if not, they're still owed as first tries | Oct 20–24 |
-| Week 3 pack (this week) | 337 (R2) · **124\***, 102, 98, 1114 (R1), plus earlier R1s if missed | As the Week 3 pack schedules | Nov 3–6 |
-| Week 3 coding-page seeds | 1116, 388 | First redo | Nov 2 |
-| Weeks 4–6 | Nothing yet. Week 4 starts Mon Nov 9 on your shifted calendar | — | — |
-
-\* shaky by history (5+ submits, or last seen before May 2026). Do these first in any day. ⚑ never solved.
-
-**Count: 24 problem reviews, plus 5 Week 2 problems with unknown status. That's far over the cap of 5, so no new problems today** (Fri Nov 6), and none on any morning that opens with more than 5 due.
-
-**Concept reviews also overdue** (not counted toward the cap; do them in the 10-minute warm-up slot): error log F1–F8, Reps 1–3 (due Oct 26, Oct 28, Nov 1), none marked.
-
-**What I need from you:** for every row above, Clean / Shaky / Failed and the date, or "not done". Then I'll recount and rewrite the dates. Until then, each morning: oldest first, shaky first, up to 5, and no new problem that day if more than 5 are left.
-
-**Note on the coding page:** its "Due for review" list runs on the original plan calendar, one week ahead of yours. It will show Week 4's old solves (215, 56, 253, 295, 1797) now and Week 7's (139, 329, 516, 698, 322, 1143) from Nov 23. Use this pack's dates, not the page's.
-
-### 0b. Reviews landing inside Week 7 (assuming every redo before then is Clean)
-
-| Day | Fixed by the Week 4 pack | Week 7 items | Count before Weeks 5–6 |
-| --- | --- | --- | --- |
-| Mon Nov 30 | — | — | 0 |
-| Tue Dec 1 | — | 309 (R1) | 1 |
-| Wed Dec 2 | — | 312, 139 (R1) | 2 |
-| Thu Dec 3 | — | 1235, 1472 (R1) | 2 |
-| Fri Dec 4 | 1834 (R4) | 309 (R2) · 329, 322, 1143 (R1) | **5, at the cap** |
-| Sat Dec 5 | 630, 295 (R4) | 312, 139 (R2) · 1039 (R1) | **5** |
-| Sun Dec 6 | 220, 355 (R4) | 1235, 1472 (R2) | 4 |
-
-Week 5 and 6 items (first tried Nov 16–29) will add R2 and R3 redos to every one of these days. Those packs don't exist yet, so I'll fill them in when they do. **Expect at least one day over the cap.** When that happens, that day's new problem moves to the next day under the cap. Friday's check (1039) still runs, since it's the week's test.
-
-### 0c. Dates
-
-The plan has Week 7 on Nov 23–29. Your calendar runs a week behind (Week 3 is Nov 2–8 and Week 4 is Nov 9–15), so this pack runs **Mon Nov 30 – Fri Dec 4**. Thanksgiving (Thu Nov 26) now falls in your Week 6. You asked for the light version anyway, so it stays light.
-
-**Knock-on:** with the one-week shift, Week 9 lands on Dec 14–20, which is Week 10's mock week, and Gate 3 (Dec 12) would come before Week 9 ends. Decide by Week 6 whether to compress a week or drop the shift. Tell me and I'll re-date.
-
-**Tools:** `etcd` isn't installed on this Mac (`brew install etcd` gives you `etcd` and `etcdctl`). Python 3 and git are present for the RaftScope lab.
-
-### 0d. This week's problems
-
-| # | Problem | Diff | Role | Your history (LeetCode, Oct 6) | How it's run |
-| --- | --- | --- | --- | --- | --- |
-| 322 | Coin Change | M | Core | May 2026, 3 submits | Cold redo, ≤ 25 min |
-| 139 | Word Break | M | Core | **Dec 2024**, 1 submit (fading: shaky) | Cold redo, ≤ 25 min, **first in its day** |
-| 1143 | Longest Common Subsequence | M | Core | May 2026, 1 submit | Cold redo, ≤ 20 min |
-| 329 | Longest Increasing Path in a Matrix | H | Core | **Oct 2025**, 3 submits (fading: shaky) | Cold redo, ≤ 25 min, **first in its day** |
-| 309 | Best Time to Buy and Sell Stock with Cooldown | M | Required · **Learn** | New | Learn row: 40 min alone |
-| 312 | Burst Balloons | H | Required · Apply | New | First try, 50 min |
-| 1235 | Maximum Profit in Job Scheduling | H | Required · **Learn** | New | Learn row: 40 min alone, 50 total |
-| 1472 | Design Browser History | M | Required · practical | New | First try, 15 min + follow-up aloud |
-| 1039 | (Friday check: don't open it before Friday) | M | Check | New | 45 min, alone, no hints, Friday |
-
-⚠ **The coding page's two Week 7 templates are full solutions: the interval DP one is 312 and the bitmask one is 1986.** Don't open them until your 312 first try is done, or it counts as "Needed the solution". Monday's drill (§d0) uses neutral problems instead.
-
-⚠ **The coding page's "Core idea" column is a hint rung.** Cover it for 309, 312 and 1235 until 25 minutes have passed.
-
-### 0e. Day by day
-
-| Day | Reviews first | Infra / apply | Code | Other |
-| --- | --- | --- | --- | --- |
-| **Mon Nov 30** | Whatever 0a/0b leaves + W5–W6 items (30) | §a warm-up cold (10) → §b questions cold → read → K-b (45) | §d0 template drill (15) → **309** (Learn, 40) | `brew install etcd` tonight (5) |
-| **Tue Dec 1** | 309 (R1) + carried (25) | §c Lab 1 RaftScope (30) + Lab 2 etcd (20) | **312** (50) → **139\*** cold redo if time is left, else Thu | Recall warm-up (10) |
-| **Wed Dec 2** | 312, 139 (R1) (20) | §b2 teach-backs, recorded, no notes (25) · §e **Drill 1** split brain (30) | **1235** (Learn, 40) → **1472** (practical, 15) | — |
-| **Thu Dec 3** | 1235, 1472 (R1) (15) | §h cheat sheet from memory (30) · §k story (20) | **329\***, **322**, **1143** cold redos (50) | — |
-| **Fri Dec 4** | 309 (R2) · 329, 322, 1143 (R1) · 1834 (R4) = **5** (25) | §e **Drill 2** lease expires mid-write (30) · §e **Drill 3** election stuck, timed 20 min (in the freed design slot) | **1039** check, 45 min, alone | — |
-| Sat Dec 5 | 312, 139 (R2) · 1039 (R1) · 630, 295 (R4) = **5** | Rest. Optional: §f design, 40 min | — | — |
-| Sun Dec 6 | 1235, 1472 (R2) · 220, 355 (R4) = 4 | Cheat sheet rewritten from memory (30) · plan Week 8 (15) | Extras (§d2) only if reviews are at 0 | — |
-
-\* shaky by history: first in their day.
-
-### 0f. Session rules (same as Weeks 2–4)
-
-- Say **"start 309"** (or any number) and I log the start time. 60-second approach aloud, brute force first, complexity before code.
-- Hints: one rung per request, and only after 25 minutes stuck. A Learn row gets the full 40 minutes first. No hints at all during the Friday check. If you ask for a solution, you get the next rung instead.
-- I compile your file with `clang++ -std=c++17 -Wall -Wextra` and show you the compile errors. I never fix or rewrite your code.
-- Marks: first tries are **Solved alone / Needed the solution**. Redos are **Clean** (first submit, under 25 minutes, no hint), **Shaky** (slow, 2+ submits, or one hint) or **Failed**.
+| Day | Do |
+| --- | --- |
+| **Mon** | §a warm-up cold (10) · §b questions cold, then read, then K-b (45) · `brew install etcd` (5) |
+| **Tue** | §c Lab 1 RaftScope (30) and Lab 2 etcd (20) |
+| **Wed** | §b2 teach-backs, recorded, no notes (25) · §e Drill 1 split brain (30) |
+| **Thu** | §d scripting exercise (35) · §h cheat sheet from memory (30) · §k story (20) |
+| **Fri** | §e Drill 2 lease expires mid-write (30) · §e Drill 3 election stuck, timed 20 min |
+| **Sat** | Rest. Optional: §f design (40) |
+| **Sun** | Cheat sheet rewritten from memory (30) |
 
 ---
 
@@ -241,51 +167,20 @@ Predict: when does Terminal 2 get the lock? Which number could the storage use a
 
 ---
 
-## (d) Coding
+## (d) Practical scripting: a lease with fencing tokens
 
-### (d0) Monday template drill (blank file, 15 min, compiled)
+**Exercise:** `scripting/ex07_lease.py` · tests: `scripting/tests/test_ex07.py` · 35 minutes, standard library only.
 
-**Templates (names only; no reference code anywhere in this pack):**
-- **W7-T1: Interval DP skeleton.** A bottom-up version filled by interval length, and a top-down memoised version. Toy problem: **matrix-chain multiplication cost** (`dims` has n+1 numbers for n matrices).
-- **W7-T2: Bitmask DP skeleton.** Bit idioms, submask enumeration, and `dp[mask]`. Toy problem: **assignment**, where n workers take n jobs, one each, at minimum total cost, with `dp[mask]` = best cost once the jobs in `mask` are taken by the first `popcount(mask)` workers.
+**Why it's in this week:** Gate 3 asks why a lease holder can still corrupt data. Building the lock and the storage check makes the answer stick.
 
-**Format:**
-1. Start the timer on a blank `w7_templates.cpp`. No notes, no autocomplete, no lookups.
-2. Write both templates and a `main()` with `assert`s that prove the behaviours below.
-3. Say "compile" and I run `clang++ -std=c++17 -Wall -Wextra w7_templates.cpp && ./a.out`.
+1. Say the approach and the failure cases aloud before typing (3 min).
+2. Fill in the stub, then run `python3 -m unittest tests.test_ex07 -v` from `scripting/`.
+3. Answer aloud:
+   - Which side checks the token, and why is checking it in the client useless?
+   - Why does the clock have to be the server's, and why monotonic?
+   - What has to be durable if the lock service restarts?
 
-**Behaviours your asserts must prove:**
-
-| T1 (interval DP) | T2 (bitmask DP) |
-| --- | --- |
-| `{10,30,5,60}` → 4500 | popcount of `0b1011` is 3 |
-| `{40,20,30,10,30}` → 26000 | lowest set bit of 12 is 4; dropping it gives 8 |
-| `{10,20,30,40,30}` → 30000 | the non-empty submasks of `0b1011` number exactly 7 |
-| one matrix `{5,10}` → 0 | over every mask of n = 4, submasks including the empty one total 81 (= 3⁴) |
-| bottom-up and top-down agree on every case above | assignment on `{{9,2,7,8},{6,4,3,7},{5,8,1,8},{7,6,9,4}}` → 13 |
-| products are computed in `long long` | an "is bit i set" test written with explicit parentheses |
-
-**Pass** = under 15:00, zero warnings, every assert passes, no lookup. **Fail** = any of those missed. A failed template goes on the review schedule like a problem (row in §i).
-
-### (d1) Pattern map: the 9 problems
-
-No pattern names here: the pattern is rung 1 of each ladder in K-d. Answer the question in the fourth column aloud before you code.
-
-| # | Problem | Why it's in Week 7 | One question to answer before coding | Mark |
-| --- | --- | --- | --- | --- |
-| 322 | Coin Change | The base "min over choices" DP every other DP builds on | What's the smallest subproblem, and what's its answer? | |
-| 139 | Word Break | Prefix DP: "can the first i characters be done?" | Given the answer for every shorter prefix, how do you decide prefix i? | |
-| 1143 | Longest Common Subsequence | The 2-D table you'll reuse for diff and edit distance | What do you do when the two last characters match, and when they don't? | |
-| 329 | Longest Increasing Path in a Matrix | DP over a graph whose edges only go "up", so it has no cycles | Why don't you need a visited set? | |
-| 309 | Stock with Cooldown | A DP whose state is "what am I doing today", which is how a retry or backoff controller is modelled | List every state you can be in at the end of a day, and the arrows between them | |
-| 312 | Burst Balloons | Interval DP, the hardest DP family in a typical loop | If you choose the *first* balloon to burst, why are the two sides not independent? | |
-| 1235 | Max Profit in Job Scheduling | Weighted interval scheduling: which jobs to admit onto one machine | After sorting, how do you find the last job that doesn't overlap job i, fast? | |
-| 1472 | Design Browser History | Practical: undo/redo history, the same shape as config rollback | What happens to the "forward" pages when you visit a new one? | |
-| 1039 | Friday check | **Sealed until Friday** | **Sealed** | |
-
-### (d2) After-required rows (Sunday, only if reviews are at 0)
-
-In order: **516\*** (Jan 2025: an old-solve redo, the simplest interval DP) → **698\*** (Jan 2025, 8 submits: an old-solve redo, the first bitmask DP) → 1547 → 1986 → 188 → 1335 → 1723 → 1000 (stretch). 516 and 698 are already on the coding page's review list, so they count as reviews, not new problems. Ask me for hint ladders on any of these.
+Hint rungs are at the bottom of `scripting/README.md`. Open one at a time, and only after 20 minutes stuck.
 
 ---
 
@@ -309,7 +204,7 @@ Run each one aloud with "Can Some Students Handle Cold Fixes": **C**larify, **S*
 
 ## (f) Design: distributed lock and lease service
 
-**Not scheduled this week (light week, no Friday design).** It's a Gate 3 item ("draw the lock service with tradeoffs"), so draw it once before Gate 3. Saturday Dec 5 is the optional slot; otherwise use the first free design block in Week 8.
+**Not scheduled this week (light week, no Friday design).** It's a Gate 3 item ("draw the lock service with tradeoffs"), so draw it once before Gate 3. This Saturday is the optional slot; otherwise use the first free design block in Week 8.
 
 **Prompt:** Design a lock and lease service for your platform: Airflow workers, compaction jobs and controllers that need "only one of us at a time" on a named resource. About 10,000 clients and 5,000 lock operations a second at peak, inside one region across three zones.
 
@@ -339,7 +234,7 @@ Then compare against the rubric in K-f and redraw the misses from memory.
 | 7 | Explain | Consistent hashing: what moves when a node joins, and why virtual nodes? |
 | 8 | Command | etcd: which node is the leader, and what's the term? |
 | 9 | Command | etcd: create a 15 s lease, attach a key to it, and see the time left. |
-| 10 | Template | Write W7-T1 (interval DP) and W7-T2 (bitmask DP) skeletons from memory. |
+| 10 | Explain | At-most-once, at-least-once, "exactly once": what does each really mean, and how do you get the effect of the last one? |
 
 ---
 
@@ -351,39 +246,22 @@ The skeleton is in `cheat_sheets/week07_distributed_systems.md`. Compare it with
 
 ## (i) Review-due table (Week 7 items)
 
-Dates assume every redo is **Clean** and that each first try happens on its planned day. **Shaky** → same stage again in 2 days. **Failed** → back to Review 1 tomorrow. Rewrite the row's dates when that happens.
-
-### Problems
-
-| # | First try | Mark | R1 (+1) | Mark | R2 (+3) | Mark | R3 (+7) | Mark | R4 (+14) | Mark | R5 (+30) | R6 (+60) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 309 | Mon Nov 30 | | Tue Dec 1 | | Fri Dec 4 | | Fri Dec 11 | | Fri Dec 25 | | Sun Jan 24 | Thu Mar 25 |
-| 312 | Tue Dec 1 | | Wed Dec 2 | | Sat Dec 5 | | Sat Dec 12 | | Sat Dec 26 | | Mon Jan 25 | Fri Mar 26 |
-| 139\* | Tue Dec 1 | | Wed Dec 2 | | Sat Dec 5 | | Sat Dec 12 | | Sat Dec 26 | | Mon Jan 25 | Fri Mar 26 |
-| 1235 | Wed Dec 2 | | Thu Dec 3 | | Sun Dec 6 | | Sun Dec 13 | | Sun Dec 27 | | Tue Jan 26 | Sat Mar 27 |
-| 1472 | Wed Dec 2 | | Thu Dec 3 | | Sun Dec 6 | | Sun Dec 13 | | Sun Dec 27 | | Tue Jan 26 | Sat Mar 27 |
-| 329\* | Thu Dec 3 | | Fri Dec 4 | | Mon Dec 7 | | Mon Dec 14 | | Mon Dec 28 | | Wed Jan 27 | Sun Mar 28 |
-| 322 | Thu Dec 3 | | Fri Dec 4 | | Mon Dec 7 | | Mon Dec 14 | | Mon Dec 28 | | Wed Jan 27 | Sun Mar 28 |
-| 1143 | Thu Dec 3 | | Fri Dec 4 | | Mon Dec 7 | | Mon Dec 14 | | Mon Dec 28 | | Wed Jan 27 | Sun Mar 28 |
-| 1039 | Fri Dec 4 | | Sat Dec 5 | | Tue Dec 8 | | Tue Dec 15 | | Tue Dec 29 | | Thu Jan 28 | Mon Mar 29 |
-| W7-T1/T2 (only if failed) | Mon Nov 30 | | Tue Dec 1 | | Fri Dec 4 | | Fri Dec 11 | | | | | |
-
-\* For a redo of an old solve, the "First try" column is the first redo; mark it Clean / Shaky / Failed. Week 7 R3 redos (Dec 11–15) land in Week 8 and Gate 3 week: count them there.
+Fill in the dates as you go. **Clean** → next interval · **Shaky** → same stage again in 2 days · **Failed** → back to +1 tomorrow.
 
 ### Concepts (cards, labs, teach-backs, drills, design)
 
-Same 1-3-7-14-30-60 spacing. A card is Clean if answered word-perfect in under 30 s, a teach-back if ≤ 5 stumbles, a drill if it scores ≥ 3 on the routine, the design if it hits every rubric line from memory. These take 2–5 minutes each and don't count toward the 5-problem cap.
+Same 1-3-7-14-30-60 spacing. A card is Clean if answered word-perfect in under 30 s, a teach-back if ≤ 5 stumbles, a drill if it scores ≥ 3 on the routine, the design if it hits every rubric line from memory. These take 2–5 minutes each.
 
 | Item | First | Mark | +1 | Mark | +3 | Mark | +7 | Mark | +14 | Mark |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Cards 1–10 | Fri Dec 4 | | Sat Dec 5 | | Mon Dec 7 | | Fri Dec 11 | | Fri Dec 18 | |
-| Lab 1–2 (redo the predictions from memory) | Tue Dec 1 | | Wed Dec 2 | | Fri Dec 4 | | Tue Dec 8 | | Tue Dec 15 | |
-| T1–T4 teach-backs | Wed Dec 2 | | Thu Dec 3 | | Sat Dec 5 | | Wed Dec 9 | | Wed Dec 16 | |
-| Drill 1 split brain | Wed Dec 2 | | Thu Dec 3 | | Sat Dec 5 | | Wed Dec 9 | | Wed Dec 16 | |
-| Drill 2 lease mid-write | Fri Dec 4 | | Sat Dec 5 | | Mon Dec 7 | | Fri Dec 11 | | Fri Dec 18 | |
-| Drill 3 election stuck | Fri Dec 4 | | Sat Dec 5 | | Mon Dec 7 | | Fri Dec 11 | | Fri Dec 18 | |
+| Cards 1–10 | Fri | | | | | | | | | |
+| Lab 1–2 (redo the predictions from memory) | Tue | | | | | | | | | |
+| T1–T4 teach-backs | Wed | | | | | | | | | |
+| Drill 1 split brain | Wed | | | | | | | | | |
+| Drill 2 lease mid-write | Fri | | | | | | | | | |
+| Drill 3 election stuck | Fri | | | | | | | | | |
 | Design: lock service | (when drawn) | | +1 (redraw) | | | | | | | |
-| Story: disagreement | Thu Dec 3 | | Fri Dec 4 | | Sun Dec 6 | | Thu Dec 10 | | Thu Dec 17 | |
+| Story: disagreement | Thu | | | | | | | | | |
 
 (For concepts, +3 / +7 / +14 count from the first attempt.)
 
@@ -391,7 +269,7 @@ Same 1-3-7-14-30-60 spacing. A card is Clean if answered word-perfect in under 3
 
 ## (j) No Saturday mock this week
 
-It's a light week. Drills 1–3 and the Friday check stand in for it. The Week 8 mock draws 30% from Week 7: expect the lease/fencing question there.
+It's a light week. Drills 1–3 stand in for it. The Week 8 mock draws 30% from Week 7: expect the lease/fencing question there.
 
 ---
 
@@ -545,86 +423,6 @@ RaftScope's time unit is microseconds: election timeout 100–200 ms (random), h
 
 ---
 
-## K-d0. Template drill: how it's graded (no reference code, by design)
-
-You pass on your own file: zero warnings, every assert passes, under 15:00. After the timer stops, check your file for these common slips:
-
-- **Fill order (T1):** bottom-up must loop over interval **length** on the outside (short intervals first), then the left end, then the split point. Looping `i` from 0 up and `j` from `i` up reads cells that aren't filled yet.
-- **Split range (T1):** matrix chain splits at k from i to j − 1, with cost `d[i] * d[k+1] * d[j+1]`. Off-by-one in the dims index is the usual bug: test the one-matrix case.
-- **Initial value (T1):** a min-DP cell starts at a large value, but the length-1 base case is 0. Starting everything at `INT_MAX` and then adding to it overflows: use `LLONG_MAX / 4` or check before adding.
-- **Memo sentinel (T1):** `-1` means "not computed" only if no real answer can be −1. Costs here are ≥ 0, so it's fine. Say that aloud.
-- **Shift width (T2):** `1 << n` is an `int`. At n ≥ 31 that's undefined behaviour; for big masks use `1LL << n` and `__builtin_popcountll`.
-- **Precedence (T2):** `m & (1 << i) == 0` parses as `m & ((1 << i) == 0)`. Write `((m >> i) & 1) == 0`. This is why the drill asks for explicit parentheses.
-- **Submask loop (T2):** `for (s = m; s; s = (s - 1) & m)` visits every **non-empty** submask; the empty one needs handling on its own if you want it. The 3ⁿ total comes from each element being in one of three states: not in m, in m but not in s, or in s.
-- **Assignment worker index (T2):** the next worker is `popcount(mask)`; you don't need a second dimension for it. `dp` has `1 << n` cells, all large except `dp[0] = 0`.
-
----
-
-## K-d. Hint ladders (one rung at a time, only after 25 minutes stuck)
-
-Rungs: 1 pattern → 2 data structure → 3 key insight → 4 skeleton in words.
-
-**322 Coin Change**
-1. 1-D DP over the amount (unbounded knapsack: each coin can be reused).
-2. An array `dp[0..amount]`, filled with an "impossible" value of `amount + 1` (not `INT_MAX`, which overflows on + 1).
-3. `dp[a]` = 1 + min over coins `c ≤ a` of `dp[a − c]`, and `dp[0] = 0`. BFS over amounts is the same idea level by level.
-4. Initialise → `dp[0] = 0` → for a from 1 to amount, for each coin ≤ a, take the min → answer `dp[amount]`, or −1 if it's still `amount + 1`. *R2 twist: count the ways instead (518). Which loop goes outside, and why?*
-
-**139 Word Break**
-1. 1-D DP over prefixes.
-2. `dp[0..n]` of bools plus an `unordered_set` of words (note the longest word length).
-3. `dp[i]` is true if some `j < i` has `dp[j]` true and `s[j..i)` is a word. Only check `j ≥ i − maxLen`.
-4. `dp[0] = true` → for each i, try every j in range, break at the first hit → answer `dp[n]`. *R2 twist: return all sentences (140). What blows up?*
-
-**1143 Longest Common Subsequence**
-1. 2-D DP over two prefixes.
-2. A `(n+1) × (m+1)` table with a zero row and column for the empty prefix.
-3. Last characters equal → `dp[i−1][j−1] + 1`; otherwise → `max(dp[i−1][j], dp[i][j−1])`.
-4. Fill row by row → answer bottom-right. Space: two rows of size `min(n, m) + 1`. *R2 twist: print the subsequence. What do you keep?*
-
-**329 Longest Increasing Path in a Matrix**
-1. DFS with memoisation on a DAG (or a topological sort, peeling cells with no bigger neighbour, layer by layer).
-2. `memo[r][c]` = longest path starting at (r, c); 0 = not computed.
-3. Strictly increasing means a path can never come back to a cell, so there are no cycles and no visited set. Each cell is computed once: O(R·C).
-4. For every cell: `dfs(r, c)` = 1 + max of `dfs` over the up to 4 strictly bigger neighbours, stored in memo → answer is the max over all cells. *R2 twist: a 10⁴ × 10⁴ grid. What breaks? (Recursion depth: use the topological-sort version.)*
-
-**309 Stock with Cooldown**
-1. State-machine DP.
-2. Three running values per day, no array needed: **hold** (own a share), **sold** (sold today), **rest** (no share, free to buy).
-3. Draw it: hold → hold, rest → hold (buy: − price), hold → sold (+ price), sold → rest (the cooldown), rest → rest. Each day's new values must come only from yesterday's.
-4. Start `hold = −prices[0]`, `sold = rest = 0` → each next day: compute the three new values from the old three (temporaries!) → answer `max(sold, rest)`. *R2 twist: a fee per transaction instead of a cooldown (714). Which arrow changes?*
-
-**312 Burst Balloons**
-1. Interval DP.
-2. Pad the array with a 1 on each end; `dp[l][r]` = best coins from bursting everything strictly between l and r.
-3. Choose the balloon k burst **last** in (l, r). When k goes, its neighbours are exactly l and r, so it earns `a[l]·a[k]·a[r]`, and the two sides (l, k) and (k, r) were independent before that.
-4. For length 2 to n − 1, for each l (r = l + length), for each k strictly between: `dp[l][r] = max(dp[l][k] + dp[k][r] + a[l]·a[k]·a[r])` → answer `dp[0][last]`. O(n³).
-
-**1235 Maximum Profit in Job Scheduling**
-1. DP + binary search (weighted interval scheduling).
-2. Jobs sorted by end time; `dp[i]` = best profit using the first i jobs; a sorted array of end times for `upper_bound`.
-3. For job i: skip it (`dp[i−1]`), or take it plus the best of the jobs that end at or before its start. A job ending at time X is compatible with one starting at X, so use `upper_bound(start)`, not `lower_bound`.
-4. Sort by end → `dp[0] = 0` → for i from 1 to n: `j = upper_bound(ends, start_i)` gives the count of compatible jobs → `dp[i] = max(dp[i−1], profit_i + dp[j])` → answer `dp[n]`. O(n log n). Watch the off-by-one between "count of jobs" and "index of a job".
-
-**1472 Design Browser History**
-1. Array with a cursor (or two stacks).
-2. A `vector<string>`, the current index, and a logical end, so you don't need to erase.
-3. `visit` overwrites the slot after the cursor and sets end = cursor + 1, which throws away the forward history in O(1). back and forward clamp.
-4. visit: `++cur`, write at cur (overwrite, or push_back if at the vector's size), `end = cur + 1`. back(k): `cur = max(0, cur − k)`. forward(k): `cur = min(end − 1, cur + k)`. Return `pages[cur]`. *Follow-up aloud: "This is config history with rollback. What if every version must also be kept for audit?" (append-only log plus a separate pointer, never overwrite).*
-
-**1039 (sealed: open only after Friday's check)**
-<details><summary>Open after the check</summary>
-
-1. Interval DP: the same loop as 312, with min instead of max.
-2. `dp[i][j]` = minimum score to triangulate the polygon piece from vertex i to vertex j (with the edge i–j as one side).
-3. The edge i–j must belong to exactly one triangle (i, k, j), for some k between them. That triangle splits the rest into the independent pieces (i..k) and (k..j).
-4. `dp[i][i+1] = 0` → for length 2 to n − 1, for each i (j = i + length): `dp[i][j] = min over k in (i, j) of dp[i][k] + dp[k][j] + v[i]·v[k]·v[j]` → answer `dp[0][n−1]`. O(n³).
-
-**Grading:** pass = correct in 45 minutes with no hints. Fail → re-read the 312 ladder, redo 312 and 516 before Week 8's new problems, then retry 1039 cold.
-</details>
-
----
-
 ## K-e. Troubleshooting: interviewer sheets and scoring
 
 Score each drill 1–4 on **Troubleshooting** (stabilizes first, ranks hypotheses, one check each) and **Communication**. A 4 stabilizes before diagnosing, names 2–3 ranked hypotheses, gives a check with its expected result for each, and ends with a prevention step and an alert.
@@ -696,7 +494,7 @@ Check your drawing against each line. A miss → redraw that part from memory th
 7. Only the keys in the arcs the new node takes over move, about K/N. Virtual nodes even out arc sizes, allow weighting, and spread a failed node's load over many nodes.
 8. `etcdctl --endpoints=$EP endpoint status -w table` → IS LEADER and RAFT TERM columns.
 9. `etcdctl lease grant 15` → `etcdctl put <key> <value> --lease=<id>` → `etcdctl lease timetolive <id>`.
-10. Your own Monday file, once it passes the §d0 asserts. Grade against K-d0.
+10. At-most-once: ack before processing, so a crash loses work. At-least-once: ack after processing, so a crash repeats work. Exactly-once **delivery** isn't possible over an unreliable network; you get exactly-once **effects** with at-least-once delivery plus an idempotent consumer (a dedupe key stored in the same transaction as the effect).
 
 ---
 

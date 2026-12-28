@@ -1,6 +1,6 @@
 # Week 6 cheat sheet: Observability and reliability
 
-Fill from memory (Thu Nov 26). Rewrite from blank at Gate 2 (Sun Nov 29). Compare with K-h in `week_packs/week06_observability.md` and mark what you missed.
+Fill from memory on Thursday. Rewrite from blank at Gate 2 on Sunday. Compare with K-h in `week_packs/week06_observability.md` and mark what you missed.
 
 Matched: ___ / ___ key points (target ≥ 80%)
 

@@ -1,105 +1,28 @@
 # WEEK PACK — Week 6: Observability and reliability
 
-Infra layer: SLIs, SLOs, error budgets, symptom-based alerting, retries with backoff and jitter, backpressure · Code: shortest paths with a twist (Dijkstra, 0-1 BFS, state-augmented Dijkstra, Bellman-Ford rounds) · Design: metrics and alerting pipeline · Story: an incident you owned, told as a postmortem · Ends with: **Gate 2**
+Infra layer: SLIs, SLOs, error budgets, symptom-based alerting, retries with backoff and jitter, backpressure · Script: a retry client that can't cause a retry storm · Design: metrics and alerting pipeline · Story: an incident you owned, told as a postmortem · Ends with: **Gate 2**
 
-**Rule for this file:** do every section cold first. Every answer, note, hint and reference is in the **ANSWER KEY** at the bottom. Don't scroll down until you've attempted the section. There is no LeetCode code anywhere in this file, and no template code either: problems go through the hint ladder one rung at a time, and the template drill is graded on your own file. The Gate 2 checklist is **§z**, the last section before the answer key, so you never scroll through answers to reach it.
+**Rule for this file:** do every section cold first. Every answer, note, hint and reference is in the **ANSWER KEY** at the bottom. Don't scroll down until you've attempted the section. The Gate 2 checklist is **§z**, the last section before the answer key, so you never scroll through answers to reach it.
 
 Lab starter files (working service and configs; the SLO rules are blanks you fill): `week_packs/week06_lab/`.
 
 ---
 
-## 0. Reviews first, then this week's plan
+## 0. This week's plan
 
-### 0a. Review pull: everything due from Weeks 1–5 (as of today, Fri Nov 6)
+Reviews first every morning, then the day's row. Days are a sequence, not calendar dates, so you can start this pack on any day.
 
-**Nothing has been logged since Oct 25.** The tracker's review queue, the error log's rep columns and every pack's mark column are blank. So every item below is either overdue or unknown. Reviews come before new material, and **more than 5 due means no new problems that day.**
-
-| Week | Item | Stage | Was due | Counts toward the cap? |
-| --- | --- | --- | --- | --- |
-| 1 | **3\*** (23 submits), **1\*** (11), **11\*** (7), **49\*** (5) | Review 1 (seeded old solves) | Oct 19 | Yes: 4 |
-| 1 | 992, 974, 1248, 933 | Review 1 | Oct 20–21 | Yes: 4 |
-| 2 | **146\*** (14), **20\*** (15), **71\*** (last seen Mar 2026), 739 | First redo (seeded old solves) | Oct 22–25 | Yes: 4 |
-| 3 | **236\*** (7), **124\*** (9), 98 (Jan 2025, fading), 102, 1114 | First redo (seeded old solves) | Nov 3–5 | Yes: 5 |
-| 3 | 337 (R2 today), 968, 834, 609 (R1 by now) | Only if you did the first tries Nov 2–4 | Nov 3–6 | Yes, if done |
-| 2 | 84, **33 (never solved)**, 1438, 410, 2398 (check) | First tries (new work, not reviews) | Oct 20–24 | No, but still unstarted |
-| 3 | 2581 (check) | First try | Today | No: blocked by the cap |
-| 4 | — | Week 4 starts Mon Nov 9 | — | — |
-| 5 | — | No Week 5 pack yet | — | — |
-| Concepts | Error-log F1–F8, Rep 3 | Spoken drill | Nov 1 | No (concept reviews never count) |
-
-\* shaky by your LeetCode history (5+ submits or last seen before May 2026): these go first.
-
-**Count: at least 17 problem reviews due today** (W1: 8, W2: 4, W3: 5) if none were done. That's over the cap, so **no new problems until it's 5 or fewer**, and that includes today's 2581 check.
-
-**Burn-down at 6 a day, shaky and oldest first** (≈ 2 h a day):
-
-| Day | Reviews |
+| Day | Do |
 | --- | --- |
-| A | 3\*, 1\*, 146\*, 20\*, 11\*, 49\* |
-| B | 992, 974, 1248, 933, 71\*, 739 |
-| C | 236\*, 124\*, 98, 102, 1114 (+ any W3 R1/R2 you've earned) |
+| **Mon** | §a warm-up cold (10) · §b questions cold, then read, then K-b (45) · lab Step 0 (15) |
+| **Tue** | §c labs 1–4 (about 70) |
+| **Wed** | §b2 teach-backs, recorded, no notes (25) · §e Drill 1 (30) |
+| **Thu** | §h cheat sheet from memory (30) · §k story (20) · §e Drill 3 (30) |
+| **Fri** | §d scripting exercise (35) · §f design, your drawing first (40) · §e Drill 2 (30) |
+| **Sat** | **Gate 2, day 1:** gate lines 1, 2, 4 and 5a (about 3 h, details in §j and §z) · debrief (30) |
+| **Sun** | **Gate 2, day 2:** gate lines 3, 5b, 5c and 6 (about 2.5 h) · score the gate (15) |
 
-**What I need from you:** one line per item you've already done: `number · date · Clean / Shaky / Failed`. I'll update `tracker.md`, write the dates into the queue and recount. Until then, assume everything above is due.
-
-### 0b. Dates
-
-The plan puts Week 6 on Nov 16–22. The packs have slipped one week at a time (Week 3: Nov 2–8, Week 4: Nov 9–15), so Week 5 is Nov 16–22 and this pack runs **Mon Nov 23 – Sun Nov 29**.
-
-- **Thanksgiving is Thu Nov 26.** That day is a morning only: reviews, the cheat sheet, the story and one drill. No new problems.
-- **Gate 2 is Sat Nov 28 – Sun Nov 29** (the date the Week 4 pack suggested). Gate 2 tests Weeks 4–6, so it closes this week.
-- **Week 5 has no pack yet.** The review counts below assume it copies Week 4's layout: Learn row Monday, 2 rows Tuesday, 2 Wednesday, core redos Thursday, check Friday, mock Saturday. I'll recount when Week 5 exists.
-- **The two-week slip moves the plan's end from Dec 20 to about Jan 3.** Gate 3 and the final gate move with it unless a later week gets cut. Your call, but decide before Week 7.
-
-**Tools:** Prometheus, Alertmanager, Docker and kind aren't installed on this Mac. Python 3, `jq`, `curl` and `brew` are. Lab Step 0 (§c) installs Prometheus and Alertmanager with Homebrew, with no Docker needed. Do it Monday night.
-
-### 0c. This week's problems
-
-Your history is from your LeetCode account (read Oct 6). The coding page counts 5+ submits as shaky, so **all four core problems are shaky**.
-
-| # | Problem | Diff | Role | Your history | How it's run |
-| --- | --- | --- | --- | --- | --- |
-| 743 ⚑ | Network Delay Time | M | Core | Sep 2026, **11 submits: shaky, flagged** | Cold redo, ≤ 25 min, **first thing Monday**, before the template drill |
-| 778 | Swim in Rising Water | H | Core | Sep 2026, **9 submits (shaky)** | Cold redo, ≤ 25 min |
-| 787 | Cheapest Flights Within K Stops | M | Core | Sep 2026, **8 submits (shaky)** | Cold redo, ≤ 25 min |
-| 1631 | Path With Minimum Effort | M | Core | Sep 2026, **5 submits (shaky)** | Cold redo, ≤ 25 min |
-| 1368 | Min Cost to Make at Least One Valid Path in a Grid | H | Required · **Learn** | New | Learn row: 40 min alone, 50 total |
-| 1928 | Minimum Cost to Reach Destination in Time | H | Required · **Learn** | New | Learn row: 40 min alone, 50 total |
-| 2203 | Minimum Weighted Subgraph With the Required Paths | H | Required · Apply | New | First try, 50 min |
-| 2353 | Design a Food Rating System | M | Required · practical | New | First try, 35 min + follow-up aloud |
-| 2577 | (Friday check: don't open it before Friday) | H | Check | New (verified untouched) | 45 min, alone, no hints, Friday |
-
-⚑ **743 flag:** 11 submits on a plain Dijkstra means trial and error. It runs first on Monday, cold, before you type the template. If it isn't Clean, it goes in `error_log.md` that day with what broke, and it comes back in 2 days.
-
-⚠ **The coding page's two Week 6 templates are worked solutions to 1368 (0-1 BFS) and 1976 (Dijkstra with path counting).** Don't open them before your first tries on those two, or the tries count as "Needed the solution". Monday's drill (§d0) is graded on your own file instead.
-
-⚠ **The core redos are seeded reviews** (old solves the coding page put on the schedule). They count toward the cap, but they're allowed on a capped day, because reviews always run.
-
-### 0d. Day by day
-
-Counts are **projected**, assuming every redo is Clean and Week 5 copies Week 4's layout. The cap is "more than 5". Exactly 5 still allows new problems.
-
-| Day | Reviews first | Infra / apply | Code | Other |
-| --- | --- | --- | --- | --- |
-| **Mon Nov 23** | W4 R3: 215, 56, 253 · W5 R2: Thu core redos (3–4) · seeded **743⚑** = **7–8, over the cap** | §a warm-up cold (10) → §b questions cold → read → K-b (45) | 743 is a review, so it runs, first. Then §d0 template drill (15). **No new problems.** | Lab Step 0 tonight (15) |
-| **Tue Nov 24** | W4 R3: 1882 · W5 R2: 2360 · 743 (R1) · seeded **778** = 4 | §c labs 1–4 (≈ 70) | **1368** (Learn) → **2353** (practical) | Recall warm-up (10) |
-| **Wed Nov 25** | W4 mock (R3) · W5 mock (R2) · 778, 1368, 2353 (R1) = **5, at the cap** | §b2 teach-backs, recorded, no notes (25) · §e Drill 1 (30) | **1928** (Learn) → **2203** | — |
-| **Thu Nov 26** 🦃 morning only | 1928, 2203 (R1) · seeded **787**, **1631** = 4 | §h cheat sheet from memory (30) · §k story (20) · §e Drill 3 (30) | No new problems (holiday) | — |
-| **Fri Nov 27** | W5 R3: Monday's Learn row · W3 R4: 337 · 743 (R2) · 787, 1631 (R1) = **5, at the cap** | §f design: your drawing first (40) · §e Drill 2 (30) | **2577** check, 45 min, alone | — |
-| **Sat Nov 28** **GATE 2, day 1** | W5 R3 ×2 · W3 R4: 968, 236 · 778, 1368, 2353 (R2) · 2577 (R1) = **8** | §z gate items 1, 2, 4, 5a (≈ 3 h, details in §j and §z) | Gate problems only | Debrief (30) |
-| **Sun Nov 29** **GATE 2, day 2** | W5 R3 ×2 · W3 R4: 834, 609 · 1928, 2203 (R2) · gate problems (R1) = **8** | §z gate items 3, 5b, 5c, 6 (≈ 2.5 h) · score the gate (15) | None (cap) | Plan Week 7 (15) |
-
-**On gate days, the gate runs first** (fresh, under test conditions). The gate problems are tests, not practice, so the cap doesn't block them. All 8 reviews still happen that day, after the gate.
-
-**The weekend is heavy:** about 5–6 h a day (gate + 8 reviews), on Thanksgiving weekend. If that's too much, say so and I'll move Gate 2 to Sat Dec 5 – Sun Dec 6. Then this Saturday is a normal Week 6 mock plus the design redraw. **Mon Nov 30 projects to 9–10 reviews** (787, 1631 R2; W5 R3 ×3–4; W3 R4: 124, 102, 98, 1114), so Week 7 opens capped as well.
-
-Extras (§d2) don't fit this week: every day with spare time is at or over the cap. They roll into Week 7.
-
-### 0e. Session rules (same as Weeks 2–4)
-
-- Say **"start 1368"** (or any number) and I log the start time. 60-second approach aloud, brute force first, complexity before code.
-- Hints: one rung per request (pattern → data structure → key insight → skeleton), only after 25 min stuck. A Learn row gets the full 40 minutes first. No hints in the Friday check or the gate. If you ask for a solution, you get the next rung instead.
-- I compile your file with `clang++ -std=c++17 -Wall -Wextra` and show compile errors. I never fix or rewrite your code.
-- Marks: first tries **Solved alone / Needed the solution**. Redos **Clean** (first submit, < 25 min, no hint) / **Shaky** (slow, 2+ submits, or one hint) / **Failed**.
+**Tools:** lab Step 0 (§c) installs Prometheus and Alertmanager with Homebrew. No Docker needed.
 
 ---
 
@@ -113,7 +36,7 @@ Extras (§d2) don't fit this week: every day with spare time is at or over the c
 4. A client retries immediately on failure, up to 5 times. What happens when the server is overloaded? Name the two changes that fix it.
 5. p50 vs p99: what's the difference, and why does an average hide a latency problem?
 6. What does a bounded queue force you to do that an unbounded queue doesn't?
-7. Why does Dijkstra break with negative edge weights? And which single line handles stale heap entries?
+7. Metrics, logs, traces: what question does each answer best, and which one gets expensive with high-cardinality labels?
 8. *(Week 4)* A container goes over its CPU limit; another goes over its memory limit. What happens to each?
 9. *(Week 2, F1)* After a library upgrade turns off keep-alive, a client host fills with TIME_WAIT sockets. What runs out, and what error shows up?
 10. *(Week 1)* Load average 40 on an 8-core box, but CPU is 10% busy. What's the likely cause, and what do you run?
@@ -283,53 +206,20 @@ Rerun the p99 query from Lab 2 every 30 s. Predict the value it settles at, and 
 
 ---
 
-## (d) Coding
+## (d) Practical scripting: a retry client that can't cause a retry storm
 
-### (d0) Monday template drill (blank file, 15 min, compiled)
+**Exercise:** `scripting/ex06_retry.py` · tests: `scripting/tests/test_ex06.py` · 35 minutes, standard library only.
 
-**743⚑ runs first, cold.** Then the drill.
+**Why it's in this week:** Retries are the most common way a small blip becomes an outage. Interviewers ask for the code because the details show whether you have been burned.
 
-**Templates (names only; no reference code anywhere in this pack):**
-- **W6-T1: Dijkstra with a binary heap** (adjacency list, `long long` distances, lazy deletion).
-- **W6-T2: 0-1 BFS with a deque.**
+1. Say the approach and the failure cases aloud before typing (3 min).
+2. Fill in the stub, then run `python3 -m unittest tests.test_ex06 -v` from `scripting/`.
+3. Answer aloud:
+   - Which calls must never be retried automatically, and what makes one of them safe?
+   - Why is the deadline checked before sleeping, not after?
+   - Three services in a chain each use this client. What do you change?
 
-**Format:**
-1. Timer starts on a blank `w6_templates.cpp`. No notes, no autocomplete, no lookups.
-2. Write both templates and a `main()` with `assert`s that prove the behaviours below. You write the asserts too.
-3. Say "compile" and I run `clang++ -std=c++17 -Wall -Wextra w6_templates.cpp && ./a.out`.
-
-**Behaviours your asserts must prove:**
-
-| T1 Dijkstra | T2 0-1 BFS |
-| --- | --- |
-| A 3-edge path that's cheaper than a direct edge wins | Same distances as your T1 on a fixed graph with 0 and 1 weights |
-| An unreachable node stays at "infinity" and nothing overflows | Same distances as T1 on 100 random 0/1-weight graphs (fixed seed) |
-| A node pushed 3 times is **settled** exactly once | A node reached first by a 1-edge, then by a cheaper 0-edge path, ends with the cheaper distance |
-| Weights up to 1e9 on a 1e5-node chain: distance correct, no overflow | Grid form: 4 directions, bounds checked, one direction free per cell |
-| A parent array rebuilds the exact shortest path to a target | Unreachable cell reported as −1 (or your sentinel) |
-| Stopping when the target pops gives the same answer as the full run | |
-
-**Pass** = under 15:00, zero warnings, every assert passes, no lookups. **Fail** = any of those missed. A failed template goes on the review schedule like a problem (row in §i). Grading notes are in K-d0. Don't open them before 743 is done.
-
-### (d1) Pattern map: the 9 problems
-
-Patterns are hidden on purpose: naming the pattern is rung 1 of the ladder. The ladders are in **K-d**, one rung at a time, after 25 minutes stuck.
-
-| # | Problem | Why it's in Week 6 | One question to answer before coding | Mark |
-| --- | --- | --- | --- | --- |
-| 743⚑ | Network Delay Time | The base problem: how long until a config push reaches every node | When is a node's distance final, and what do you return if one node never hears? | |
-| 787 | Cheapest Flights Within K Stops | A route with a hop limit, like a TTL | Why can the cheapest way into a city be the wrong one to extend? | |
-| 1631 | Path With Minimum Effort | The cost of a path is its worst step, not the sum | Does your relaxation still only ever make a path's cost go up? Why does that matter? | |
-| 778 | Swim in Rising Water | Bottleneck path, the same idea as the worst hop on a network route | What's the cost of standing on the start cell? | |
-| 1368 | Min Cost Valid Path in a Grid | Weights that are only 0 or 1 | If every edge costs 0 or 1, what does the heap ever hold? | |
-| 1928 | Min Cost to Reach Destination in Time | Two costs at once (fees and time): a budgeted route | When can you safely throw away a second, more expensive visit to the same city? | |
-| 2203 | Min Weighted Subgraph With Required Paths | Two sources merging into one sink, like two data centres replicating to one | What shape does the optimal subgraph have, and where do the two paths meet? | |
-| 2353 | Design a Food Rating System | Practical: two indexes kept in sync, like a leaderboard or placement service | When a rating changes, which entry do you remove, and before or after updating what? | |
-| 2577 | Friday check | **Sealed until Friday** | **Sealed** | |
-
-### (d2) After-required rows (roll into Week 7; no room this week)
-
-In order: 2290 (do it in 15 min after 1368), 1976\*, 2812, 2045, 1584, 1489 (last result WA: counts as new), 882. \* 1976 is the coding page's second template, so do it before opening that template.
+Hint rungs are at the bottom of `scripting/README.md`. Open one at a time, and only after 20 minutes stuck.
 
 ---
 
@@ -387,7 +277,7 @@ Say the number for samples per second and bytes per day **out loud** before you 
 | 7 | Explain | Backpressure vs load shedding vs circuit breaker. |
 | 8 | Command | PromQL: 5-minute error ratio, and p99 latency from a histogram. |
 | 9 | Command | amtool: silence an alert for 1 h, list silences, expire one. |
-| 10 | Template | Write W6-T1 (Dijkstra) and W6-T2 (0-1 BFS) from memory. |
+| 10 | Explain | Head sampling vs tail sampling for traces: what does each keep, and what does each cost? |
 
 ---
 
@@ -399,26 +289,7 @@ File: `cheat_sheets/week06_observability.md`. Fill it with this pack closed. The
 
 ## (i) Review-due table (template)
 
-Dates assume every redo is **Clean** and that each first try happens on its planned day. **Shaky** → same stage again in 2 days. **Failed** → back to Review 1 tomorrow. Rewrite the row's dates when that happens. Reviews 5 and 6 fall after the plan ends. Keep them anyway.
-
-### Problems
-
-| # | First try | Mark | R1 (+1) | Mark | R2 (+3) | Mark | R3 (+7) | Mark | R4 (+14) | Mark | R5 (+30) | R6 (+60) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 743⚑ | Mon Nov 23 | | Tue Nov 24 | | Fri Nov 27 | | Fri Dec 4 | | Fri Dec 18 | | Sun Jan 17 | Thu Mar 18 |
-| 778 | Tue Nov 24 | | Wed Nov 25 | | Sat Nov 28 | | Sat Dec 5 | | Sat Dec 19 | | Mon Jan 18 | Fri Mar 19 |
-| 1368 | Tue Nov 24 | | Wed Nov 25 | | Sat Nov 28 | | Sat Dec 5 | | Sat Dec 19 | | Mon Jan 18 | Fri Mar 19 |
-| 2353 | Tue Nov 24 | | Wed Nov 25 | | Sat Nov 28 | | Sat Dec 5 | | Sat Dec 19 | | Mon Jan 18 | Fri Mar 19 |
-| 1928 | Wed Nov 25 | | Thu Nov 26 | | Sun Nov 29 | | Sun Dec 6 | | Sun Dec 20 | | Tue Jan 19 | Sat Mar 20 |
-| 2203 | Wed Nov 25 | | Thu Nov 26 | | Sun Nov 29 | | Sun Dec 6 | | Sun Dec 20 | | Tue Jan 19 | Sat Mar 20 |
-| 787 | Thu Nov 26 | | Fri Nov 27 | | Mon Nov 30 | | Mon Dec 7 | | Mon Dec 21 | | Wed Jan 20 | Sun Mar 21 |
-| 1631 | Thu Nov 26 | | Fri Nov 27 | | Mon Nov 30 | | Mon Dec 7 | | Mon Dec 21 | | Wed Jan 20 | Sun Mar 21 |
-| 2577 | Fri Nov 27 | | Sat Nov 28 | | Tue Dec 1 | | Tue Dec 8 | | Tue Dec 22 | | Thu Jan 21 | Mon Mar 22 |
-| Gate G1 | Sat Nov 28 | | Sun Nov 29 | | Wed Dec 2 | | Wed Dec 9 | | Wed Dec 23 | | Fri Jan 22 | Tue Mar 23 |
-| Gate G2 | Sat Nov 28 | | Sun Nov 29 | | Wed Dec 2 | | Wed Dec 9 | | Wed Dec 23 | | Fri Jan 22 | Tue Mar 23 |
-| W6-T1/T2 (only if failed) | Mon Nov 23 | | Tue Nov 24 | | Fri Nov 27 | | Fri Dec 4 | | | | | |
-
-For the core redos (743, 778, 787, 1631), the "First try" column is the first redo. Mark it Clean / Shaky / Failed.
+Fill in the dates as you go. **Clean** → next interval · **Shaky** → same stage again in 2 days · **Failed** → back to +1 tomorrow.
 
 ### Concepts (cards, lab, teach-backs, drills, design, story)
 
@@ -426,16 +297,16 @@ Same 1-3-7-14-30-60 spacing, counted from the first attempt. A card is Clean if 
 
 | Item | First | Mark | +1 | Mark | +3 | Mark | +7 | Mark | +14 | Mark | +30 | +60 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Cards 1–10 | Sun Nov 29 | | Mon Nov 30 | | Thu Dec 3 | | Thu Dec 10 | | Thu Dec 24 | | Sat Jan 23 | Wed Mar 24 |
-| Labs 1–4 (redo the predictions from memory) | Tue Nov 24 | | Wed Nov 25 | | Sat Nov 28 | | Sat Dec 5 | | Sat Dec 19 | | Mon Jan 18 | Fri Mar 19 |
-| T1–T4 teach-backs | Wed Nov 25 | | Thu Nov 26 | | Sun Nov 29 | | Sun Dec 6 | | Sun Dec 20 | | Tue Jan 19 | Sat Mar 20 |
-| Drill 1 latency after release | Wed Nov 25 | | Thu Nov 26 | | Sun Nov 29 | | Sun Dec 6 | | Sun Dec 20 | | Tue Jan 19 | Sat Mar 20 |
-| Drill 3 suddenly slow service | Thu Nov 26 | | Fri Nov 27 | | Mon Nov 30 | | Mon Dec 7 | | Mon Dec 21 | | Wed Jan 20 | Sun Mar 21 |
-| Drill 2 alert storm | Fri Nov 27 | | Sat Nov 28 | | Tue Dec 1 | | Tue Dec 8 | | Tue Dec 22 | | Thu Jan 21 | Mon Mar 22 |
-| Design: metrics pipeline | Fri Nov 27 | | Sat Dec 5 (redraw) | | Tue Dec 8 | | Tue Dec 15 | | Tue Dec 29 | | Thu Jan 28 | Mon Mar 29 |
-| Story: incident postmortem | Thu Nov 26 | | Fri Nov 27 | | Mon Nov 30 | | Mon Dec 7 | | Mon Dec 21 | | Wed Jan 20 | Sun Mar 21 |
+| Cards 1–10 | Sun | | | | | | | | | | | |
+| Labs 1–4 (redo the predictions from memory) | Tue | | | | | | | | | | | |
+| T1–T4 teach-backs | Wed | | | | | | | | | | | |
+| Drill 1 latency after release | Wed | | | | | | | | | | | |
+| Drill 3 suddenly slow service | Thu | | | | | | | | | | | |
+| Drill 2 alert storm | Fri | | | | | | | | | | | |
+| Design: metrics pipeline | Fri | | (redraw) | | | | | | | | | |
+| Story: incident postmortem | Thu | | | | | | | | | | | |
 
-The design's +1 redraw moves to the following Saturday (Dec 5), because Sat Nov 28 is gate day. The later dates count from that redraw. Concept reviews take 2–5 minutes each, don't count toward the 5-problem cap, and go in the recall warm-up slot.
+The design's +1 redraw moves to the following Saturday, because this Saturday is gate day. Each review takes 2–5 minutes and goes in the recall warm-up slot.
 
 ---
 
@@ -446,12 +317,12 @@ The first 75 minutes of the gate **are** the Week 6 mock, in the plan's mock for
 | Time | Block | Content | Gate item |
 | --- | --- | --- | --- |
 | 0–5 | Intro | Your 90-second intro (Week 1 story) | — |
-| 5–45 | Coding | One unseen shortest-path variant. 60-second approach, brute force first, your own tests | **§z item 2** (40 min) |
+| 5–45 | Scripting | One operations script you haven't seen, larger than usual. Your own tests | **§z item 2** (40 min) |
 | 45–70 | Troubleshooting | One unseen Kubernetes scenario, full six steps | **§z item 5a** |
 | 70–75 | Your questions | Two questions you'd ask a real interviewer | — |
 | break | | 10 minutes | |
 | +45 | Design | CI/CD with canary and automatic rollback, drawn from blank | **§z item 4** |
-| +35 | Coding | One unseen graph or heap medium | **§z item 1** |
+| +35 | Scripting | One operations script you haven't seen | **§z item 1** |
 | +30 | Debrief | Scorecard evidence, error-log rows | — |
 
 ### Scorecard (1–4 per area, with evidence), for the 75-minute mock block
@@ -473,7 +344,7 @@ The first 75 minutes of the gate **are** the Week 6 mock, in the plan's mock for
 1. Where did I stall first, at what minute, and for how long?
 2. What did I know but fail to say?
 3. What did I not know at all?
-4. Which routine step did I skip (coding, design or troubleshooting)?
+4. Which routine step did I skip (scripting, design or troubleshooting)?
 5. One drill per stall, with a date.
 
 Copy every miss into `error_log.md` in its standard format (Date | Problem or topic | What went wrong | Root cause | Rep 1 | Rep 2 | Rep 3).
@@ -518,25 +389,24 @@ Copy every miss into `error_log.md` in its standard format (Date | Problem or to
 
 ---
 
-## (z) GATE 2 checklist (Sat Nov 28 – Sun Nov 29)
+## (z) GATE 2 checklist
 
 Gate 2 closes Phase 2 (Weeks 4–6). **Pass every line to move to Phase 3.** Fail any line: repeat the weakest week of 4–6 once, then retake only the failed lines. Scores use the 1–4 scorecard. Gate items run with **no hints**. Claude picks the unseen items from the sealed list in K-gate and asks you "have you ever opened this?" before each timer starts.
 
-### Before the gate (prerequisites, by Fri Nov 27)
+### Before the gate
 
-| Prerequisite | Status today (Nov 6) | Needed |
-| --- | --- | --- |
-| Week 5 pack exists and was worked | **Not built** | Ask for it before Nov 16 |
-| Reference cheat-sheet points for every week 1–6 | W3, W4 have K-h; W6 has K-h (this pack); **W1, W2 have none**; W5 not built | I write W1/W2 reference points; W5 comes with its pack |
-| Mock scores for Weeks 4 and 5 | **None logged** | Score each mock within an hour, into `tracker.md` |
-| Redo marks in the tracker | **None logged since Oct 25** | Send results (§0a) so the clean-redo rate can be computed |
+| Prerequisite | Needed |
+| --- | --- |
+| Reference cheat-sheet points | Weeks 3–6 have a K-h section. For Weeks 1–2, compare against the "5 things you'd say" (K2) and the flashcard backs (K4) |
+| Mock scores for Weeks 4 and 5 | Scored within an hour of each mock |
+| Redo marks | Logged, so the clean-redo rate can be computed |
 
 ### Gate lines
 
 | # | Line | Standard | When | Result |
 | --- | --- | --- | --- | --- |
-| 1 | **Unseen graph or heap medium** | Solved in **35 min**, approach and complexity said in the first 5, passes your own tests + 2 edge cases traced | Sat | ☐ |
-| 2 | **Unseen shortest-path variant** | Solved in **40 min**, same standard (this is the mock's coding block) | Sat | ☐ |
+| 1 | **Unseen operations script** | Working in **35 min**, approach and failure cases said in the first 5, run against your own input including 2 bad inputs | Sat | ☐ |
+| 2 | **Unseen operations script, larger** | Working in **40 min**, same standard (this is the mock's scripting block) | Sat | ☐ |
 | 3a | **Explain the pod lifecycle** | ≤ 2 min, ≤ 5 stumbles, every rubric beat in K-gate, one follow-up answered | Sun | ☐ |
 | 3b | **Explain requests vs limits** (with QoS) | Same | Sun | ☐ |
 | 3c | **Explain an SLO with its error budget** (with a number and the burn-rate alert) | Same | Sun | ☐ |
@@ -546,10 +416,10 @@ Gate 2 closes Phase 2 (Weeks 4–6). **Pass every line to move to Phase 3.** Fai
 | 5c | **Kubernetes scenario 3** | Same, 20 min | Sun | ☐ |
 | 6 | **6 cheat sheets** (Weeks 1–6) rewritten from blank | Each ≥ **80%** of its reference points matched (count and write `n / N`) | Sun | ☐ ☐ ☐ ☐ ☐ ☐ |
 | 7 | **Mock average** | (W4 + W5 + W6 mock averages) ÷ 3 **≥ 3.0** | Sun | ☐ |
-| 8 | **End-of-week checks** 1882, 2360, 2577 | Each passed, or failed and retried the same week | Sun | ☐ ☐ ☐ |
+| 8 | **Scripting exercises** ex01–ex06 | Every test suite passes, written from the stub without looking at an earlier attempt | Sun | ☐ ☐ ☐ ☐ ☐ ☐ |
 | 9 | **Clean redo rate** | ≥ **70%** over Weeks 4–6 (Clean ÷ all redos, from the tracker) | Sun | ☐ |
 
-**Result:** ☐ PASS → Phase 3 (Week 7, distributed systems) starts Mon Nov 30; Core-tier applications open. ☐ FAIL → weakest week: ____ ; retake lines ____ on ____.
+**Result:** ☐ PASS → Phase 3 (Week 7, distributed systems). ☐ FAIL → weakest week: ____ ; retake lines ____ on ____.
 
 ---
 ---
@@ -568,7 +438,7 @@ Do not read a section here until you've attempted its matching section above.
 4. Retries add load to a server that's already overloaded, and they arrive in synchronized waves, so it never recovers (a retry storm). Fix: **capped exponential backoff with jitter**, plus a **retry budget / max attempts**. Retry only idempotent calls.
 5. p50 is the median request; p99 is the boundary of the slowest 1%. An average hides the tail: 1% of requests taking 2 s barely moves the mean, but a page that makes 100 backend calls hits the tail on most loads.
 6. Make a choice when it's full: **block the producer** (backpressure) or **reject** (load shedding). An unbounded queue just grows latency and memory until timeouts or an OOM.
-7. Dijkstra treats a node as final once it pops with the smallest distance; a negative edge found later could lower it. Stale entries: `if (d > dist[u]) continue;` right after the pop.
+7. Metrics: is something wrong, and since when (cheap, aggregated, good for alerts). Traces: where in the call path the time went. Logs: what exactly happened to this one request. Metrics blow up with cardinality, because every label combination is a separate time series: never put user or request IDs in a label.
 8. CPU over the limit → **throttled** by the CFS quota, never killed. Memory over the limit → **OOM-killed** (exit 137, `OOMKilled`).
 9. **Ephemeral ports** for that one destination IP:port run out → `connect: Cannot assign requested address` (EADDRNOTAVAIL). Check: `ss -tan state time-wait | wc -l`. Fix: keep-alive / connection pooling. Stopgap: widen `ip_local_port_range`, `tcp_tw_reuse=1`.
 10. Many tasks in **uninterruptible sleep (D state)**, usually waiting on disk or NFS. Linux load counts D-state tasks. Run `vmstat 1` (the `b` and `wa` columns), `ps -eo state,pid,cmd | awk '$1=="D"'`, and `iostat -x 1` (await, %util).
@@ -729,94 +599,6 @@ Timings are estimates from the window maths, not measured here. Write down your 
 
 ---
 
-## K-d0. Template drill: how it's graded
-
-You pass on your own file: compiles with zero warnings, every assert passes, under 15:00. **The template in words** (check your file against it after the timer stops):
-
-**W6-T1 Dijkstra**
-1. `dist(n, INF)` as `long long`; `dist[s] = 0`; min-heap of `(dist, node)`; push `(0, s)`.
-2. Pop `(d, u)`. **If `d > dist[u]`, skip**: it's a stale entry.
-3. (Optional) If `u` is the target, stop: it's final.
-4. For each edge `(v, w)`: if `d + w < dist[v]`, set `dist[v]`, set `parent[v] = u`, push `(dist[v], v)`.
-5. After the loop, `INF` means unreachable. Check before using it.
-
-**W6-T2 0-1 BFS**
-1. `dist(n, INF)`; `dist[s] = 0`; deque holding `s`.
-2. Pop from the **front**.
-3. For each edge `(v, w)` with `w` in {0, 1}: if `dist[u] + w < dist[v]`, update, then **0-edge → `push_front`, 1-edge → `push_back`**.
-4. No visited array. A node may sit in the deque twice; the stale copy does no harm. Correct because the deque only ever holds distances `d` and `d + 1`, smaller ones in front: it's a heap with two values.
-
-**Common slips**
-- `priority_queue<P, vector<P>, greater<P>>` is the **min**-heap; the pair must be `(dist, node)`, distance first.
-- `int` distances: 1e5 edges × 1e9 weights overflows. Use `long long` and an INF like `LLONG_MAX / 4`, so `INF + w` can't wrap.
-- Marking "visited" at **push** time instead of pop time: breaks Dijkstra whenever a better path arrives later.
-- Counting settles in the wrong place: a node is settled when it pops **and** passes the stale check, not when it's pushed.
-- 0-1 BFS: putting a 1-edge at the front, or skipping a node already seen (the 0-edge improvement then never happens).
-- Grid form: forgetting bounds on **both** coordinates, or mixing up `(r, c)` with `(x, y)`.
-
----
-
-## K-d. Hint ladders (one rung at a time, only after 25 minutes stuck)
-
-**743⚑ Network Delay Time**
-1. Pattern: single-source shortest path with non-negative weights.
-2. Data structure: adjacency list, a min-heap of `(time, node)`, a distance array set to infinity.
-3. Key insight: the answer is the **largest** shortest distance, and **−1 if any node is still infinite**. With 11 submits, the usual suspects are: nodes are **1-indexed**, the stale-entry check, and taking the max over an infinite value.
-4. Skeleton: build `adj` (size n + 1) → `dist[k] = 0`, push → pop, skip stale, relax each edge, push on improvement → scan nodes 1..n: any infinite → −1, else the max.
-
-**787 Cheapest Flights Within K Stops**
-1. Pattern: shortest path with a hop limit. Bellman-Ford, limited to k + 1 rounds (or BFS level by level over `(city, stops)`).
-2. Data structure: a cost array plus a **copy** of it each round.
-3. Key insight: k stops = **k + 1 edges**. Each round must relax from the **previous round's** costs (the copy). Relaxing in place lets one round chain several flights and breaks the limit. Plain Dijkstra fails because the cheapest arrival may already have used too many stops.
-4. Skeleton: `cost[src] = 0` → repeat k + 1 times: `next = cost`; for each flight `(u, v, p)` with `cost[u]` finite, `next[v] = min(next[v], cost[u] + p)`; `cost = next` → `cost[dst]` or −1.
-
-**1631 Path With Minimum Effort**
-1. Pattern: minimax path. Dijkstra where a path's cost is its **largest** step, not the sum. (Alternatives: binary search the answer + BFS; union-find over sorted edges.)
-2. Data structure: min-heap of `(effort, r, c)` and an effort grid set to infinity.
-3. Key insight: relax with `max(effort so far, |h[u] − h[v]|)`. Taking a max never lowers a path's cost, which is exactly the property Dijkstra needs. You can return when the target pops.
-4. Skeleton: `effort[0][0] = 0`, push → pop, skip stale, return at the target → 4 neighbours: candidate = max(d, abs diff); if smaller, update and push.
-
-**778 Swim in Rising Water**
-1. Pattern: minimax path again: the answer is the highest cell you must pass through.
-2. Data structure: min-heap keyed by "highest elevation seen so far", plus a visited grid. (Or binary search on t + BFS; or union-find adding cells in height order.)
-3. Key insight: the start costs **`grid[0][0]`, not 0**. Entering a cell costs `max(cost so far, grid[v])`. The answer is the cost when the bottom-right cell pops.
-4. Skeleton: push `(grid[0][0], 0, 0)` → pop the smallest; if it's the target, return it; mark visited → push each unvisited neighbour with `max(t, grid[v])`.
-
-**1368 Min Cost Valid Path in a Grid**
-1. Pattern: shortest path where every edge costs 0 or 1 → **0-1 BFS**.
-2. Data structure: a deque of cells and a distance grid.
-3. Key insight: moving the way the cell's arrow points costs **0**; any other direction costs **1** (you change that arrow once). Arrow codes: 1 right, 2 left, 3 down, 4 up. 0-cost moves go to the front, 1-cost moves to the back. The deque stays sorted by distance, which is why it can replace the heap.
-4. Skeleton: `dist[0][0] = 0`, deque = {start} → pop front → for each of the 4 directions: w = (arrow matches ? 0 : 1); if `dist + w` improves the neighbour, update, then push front (w = 0) or back (w = 1) → return the bottom-right distance.
-
-**1928 Minimum Cost to Reach Destination in Time**
-1. Pattern: state-augmented shortest path: the real state is **(city, time used)**, not just the city.
-2. Data structure: min-heap of `(fees, time, city)` ordered by fees, plus `bestTime[city]`. (Alternative: DP `dp[t][city]` = min fees to stand at city at time t, for t ≤ maxTime.)
-3. Key insight: pop states in fee order. A later state at the same city is worth keeping **only if it arrives with less time** than every earlier, cheaper one. Cheaper **and** faster dominates. The fee counts the start city too. (It's safe to prune at push time because every edge into city v adds the same fee, `passingFees[v]`.)
-4. Skeleton: push `(fees[0], 0, 0)`, `bestTime[0] = 0` → pop `(c, t, u)`; if u is the last city, return c → for each `(v, w)`: nt = t + w; if nt ≤ maxTime and nt < bestTime[v], update `bestTime[v]` and push `(c + fees[v], nt, v)` → after the loop, −1.
-
-**2203 Minimum Weighted Subgraph With the Required Paths**
-1. Pattern: several Dijkstras combined, one of them on the **reversed** graph.
-2. Data structure: three `long long` distance arrays: from src1, from src2 (forward graph), and **to** dest (Dijkstra from dest on the reversed graph).
-3. Key insight: the best subgraph is a **Y**: src1 → m and src2 → m, then a shared m → dest. Answer = min over every m of `d1[m] + d2[m] + dRev[m]`. The shared leg is counted once because it's shared. Sums reach about 1e10, so use `long long`.
-4. Skeleton: build `adj` and `radj` → three Dijkstra runs → loop over m with all three finite, take the min → −1 if none.
-
-**2353 Design a Food Rating System**
-1. Pattern: a design with two indexes kept in sync (same family as Week 5's 2349).
-2. Data structure: `food → (cuisine, rating)` and `cuisine → set<pair<int, string>>` holding `(−rating, name)`, so the set's first element is the answer. (Alternative: a heap per cuisine with lazy deletion, the Week 4 template.)
-3. Key insight: on `changeRating`, **erase the old pair first** (using the old rating from the map), then update the map, then insert the new pair. Updating the map first means you erase a pair that doesn't exist, and the stale one stays. Negating the rating makes "highest rating, then smallest name" the set's natural order.
-4. Skeleton: constructor fills both maps → change: look up cuisine and old rating; erase `(−old, food)`; store the new rating; insert `(−new, food)` → highest: `begin()->second`.
-
-**2577 (sealed: read only after Friday's check)**
-<details><summary>Open after the check</summary>
-
-1. Pattern: Dijkstra on arrival time over cells, with a waiting rule.
-2. Data structure: min-heap of `(time, r, c)` and a time grid.
-3. Key insight: if both neighbours of the start need time > 1, you can never move: return −1. Otherwise you can always wait by stepping back and forth (2 s per bounce). Arrival times at a cell all have the same parity as `r + c` (each move flips it). So to enter a cell needing `g` at time `t`: if `t + 1 ≥ g`, arrive at `t + 1`; else arrive at `g` if `g − t` is odd, or `g + 1` if it's even.
-4. Skeleton: the −1 check → standard Dijkstra; pop, skip stale, return at the target → for each neighbour, compute the arrival with the wait rule, relax, push.
-</details>
-
----
-
 ## K-e. Troubleshooting: interviewer sheets and scoring
 
 **Scoring per drill (out of 6, mapped to the 1–4 Troubleshooting score):** 1 point per routine step done fully. 6 = 4, 5 = 3, 3–4 = 2, ≤ 2 = 1. A step counts only if you **said** it. A Check counts only with the expected result named. A change counts only with its why and its risk.
@@ -923,7 +705,7 @@ You pass on your own file: compiles with zero warnings, every assert passes, und
 7. **Backpressure**: a full consumer slows the producer (block). **Load shedding**: the server rejects excess work early and cheaply. **Circuit breaker**: the client stops calling a failing dependency for a cool-off, then probes it.
 8. `sum(rate(http_requests_total{code=~"5.."}[5m])) / sum(rate(http_requests_total[5m]))` · `histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))`
 9. `amtool --alertmanager.url=http://localhost:9093 silence add alertname=X --duration=1h --comment="why"` · `amtool silence query` · `amtool silence expire <id>`
-10. Your own Monday file, once it passes the §d0 asserts. Grade against K-d0.
+10. **Head**: decide at the first span, cheap and stateless, but it throws away most errors and slow requests. **Tail**: buffer the whole trace in a collector and decide at the end, so you can keep every error and slow trace, at the cost of memory and routing all spans of a trace to one collector.
 
 ---
 
@@ -966,7 +748,7 @@ You pass on your own file: compiles with zero warnings, every assert passes, und
 ## K-j. Saturday mock interviewer sheet (for Claude; don't read)
 
 - 0–5: 90-second intro. Score Communication.
-- 5–45: **gate G2**, one shortest-path variant from the K-gate pool, confirmed unseen. No hints (it's a gate item). Score Approach, Working code, Fluency, Testing.
+- 5–45: **gate G2**, the larger script from the K-gate pool, confirmed unseen. No hints (it's a gate item). Score Approach, Working code, Fluency, Testing.
 - 45–70: **gate S1**, the first K8s scenario from the K-gate pool. Answer only from its facts. Score Troubleshooting with the 6-step rule.
 - 70–75: candidate's questions.
 - Composure: note the time from any visible mistake to recovery.
@@ -978,9 +760,9 @@ You pass on your own file: compiles with zero warnings, every assert passes, und
 
 <details><summary>Sealed. Claude only.</summary>
 
-**Unseen pools.** None were attempted on the account as of Oct 6. Confirm with the candidate before starting; if seen, take the next one.
-- **G1, graph or heap medium (35 min):** 2101 Detonate the Maximum Bombs · 1801 Number of Orders in the Backlog · 2462 Total Cost to Hire K Workers.
-- **G2, shortest-path variant (40 min):** 1786 Number of Restricted Paths From First to Last Node · 1129 Shortest Path with Alternating Colors · 1514 Path with Maximum Probability (in the plan's optional warm-up list, so ask).
+**Unseen scripts.** Confirm with the candidate before starting. If seen, take the next one.
+- **G1 (35 min):** (a) "A directory has Kubernetes audit logs as JSON lines. Print each user or service account with its count of `403` responses, and the verb and resource it was denied most." (b) "Compare two JSON config files and print added, removed and changed keys with their full paths."
+- **G2 (40 min):** (a) "Follow an access log and print an alert when the 5xx ratio over a sliding 60-second window goes above 5% with at least 100 requests, and a recovery line when it drops back. Alert once per incident." Look for: a deque or per-second buckets, the minimum-traffic guard, state so that it doesn't repeat itself, event time vs wall clock. (b) "Given a JSON map of service → services it depends on, print the order to start them in, grouped into waves that can start in parallel, and name the services involved if there is a cycle."
 
 **Kubernetes scenarios (none used in the Week 4 drills or the devplatform lab):**
 - **S1. Pods stuck Pending after a node-group change; the PVC is bound.** Facts: events say `volume node affinity conflict`; the PV is in zone a, the new nodes are only in zone b; the StorageClass uses `Immediate` binding. Fix: nodes in zone a, or restore the volume in zone b; prevent with `volumeBindingMode: WaitForFirstConsumer` and zone-spread node groups.

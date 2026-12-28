@@ -1,0 +1,7 @@
+apiVersion: platform.example.com/v1alpha1
+kind: WebApp
+metadata:
+  name: shop
+spec:
+  image: registry.example.com/shop:1.4.2
+  owner: team-checkout

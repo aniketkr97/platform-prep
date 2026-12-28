@@ -1,6 +1,6 @@
 # Week 7 cheat sheet: Distributed systems
 
-Fill from memory (Thu Dec 3). Rewrite from blank (Sun Dec 6). Compare with K-h in `week_packs/week07_distributed_systems.md` and mark what you missed.
+Fill from memory on Thursday. Rewrite from blank on Sunday. Compare with K-h in `week_packs/week07_distributed_systems.md` and mark what you missed.
 
 Matched: ___ / ___ key points (target ≥ 80%)
 

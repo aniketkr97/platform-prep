@@ -1,6 +1,6 @@
 # Week 3 cheat sheet: Containers
 
-Fill from memory (Thu Nov 5). Rewrite from blank (Sun Nov 8). Compare with K-h in `week_packs/week03_containers.md` and mark what you missed.
+Fill from memory on Thursday. Rewrite from blank on Sunday. Compare with K-h in `week_packs/week03_containers.md` and mark what you missed.
 
 Matched: ___ / ___ key points (target ≥ 80%)
 

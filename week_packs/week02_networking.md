@@ -1,134 +1,45 @@
-# WEEK PACK — Week 2 (Oct 19–25): Networking
+# WEEK PACK — Week 2: Networking
 
-Infra layer: TCP, DNS, TLS, load balancers · Code: monotonic stack + monotonic deque, binary search on the answer · Design: distributed rate limiter · Gates ahead: **Oct 31** (Gate 1 includes the 8-minute "URL to response" explain and the rate limiter in 45 min), Nov 21, Dec 12, Dec 19
+Infra layer: TCP, DNS, TLS, load balancers · Script: concurrent endpoint checker · Design: distributed rate limiter · Story: encryption and key rotation · Gate 1 follows: the 8-minute "URL to response" explain and the rate limiter in 45 min
 
-**Rule for this file:** do every section cold first. All answers are in the **ANSWER KEY** at the bottom. Don't scroll down until you've attempted the section. There are no solutions to this week's LeetCode problems anywhere in this file. Those go through the hint ladder only.
+**Rule for this file:** do every section cold first. Every answer, note, hint and reference is in the **ANSWER KEY** at the bottom. Don't scroll down until you've attempted the section.
 
 ---
 
 ## 0. This week's plan
 
-### 0a. Reviews first: the Week 1 backlog
+Reviews first every morning, then the day's row. Days are a sequence, not calendar dates, so you can start this pack on any day.
 
-All 8 Week 1 problems (1, 49, 3, 11 · 974, 1248, 992, 933) were first solved Oct 8–9, and none has been redone since. So all 8 are still at **Review 1**, overdue since Oct 9–10.
-
-- **Missed reviews don't stack.** Each problem gets **one** redo now, and it counts as Review 1. If it's Clean, Review 2 comes 3 days after *that redo*, and Review 3 comes 7 days after that. Doing the 1-, 3- and 7-day reviews back to back would just be three redos in one sitting, with no spacing. The longer gap actually makes this first redo a harder test.
-- **The cap blocks Monday's Learn row.** 8 due > 5, so Monday has **no new problem**. Your loop says "Monday reading + one Learn row", but the master rule wins. The Learn row (84) moves to Tuesday.
-- **The 4 / 3 / 1 split** (Mon / Tue / Wed) is the only split that keeps every later morning at ≤ 5 due, so Thursday's two problems and Friday's check aren't blocked. The count is in 0c.
-- **Order:** shaky-by-history first (3 had 23 submits, 1 had 11, 11 had 7, 49 had 5), then the required rows.
-- **Week 1 loose ends:** tracker row 1 is blank and I have no result for **2444**. If you didn't pass 2444, the plan says to redo the Week 1 Learn rows (560, 1248) before Tuesday's 84, then retry 2444. Tell me which.
-
-### 0b. This week's problems
-
-| # | Problem | Diff | Role | Your history (LeetCode, Oct 6) | How it's run |
-| --- | --- | --- | --- | --- | --- |
-| 20 | Valid Parentheses | E | Core | Solved Apr 2026, **15 submits** (shaky) | Cold redo, ≤ 25 min (aim for 10) |
-| 739 | Daily Temperatures | M | Core | Solved Aug 2026, 2 submits | Cold redo, ≤ 25 min |
-| **33** | **Search in Rotated Sorted Array** | M | Core | **⚑ Never solved** | First try, 35 min alone |
-| 146 | LRU Cache | M | Core | Solved Sep 2026, **14 submits** (shaky) | Cold redo, ≤ 25 min |
-| 84 | Largest Rectangle in Histogram | H | Required · **Learn** | New | Learn row: 40 min alone before any hint, 50 total |
-| 1438 | Longest Continuous Subarray With Absolute Diff ≤ Limit | M | Required · Apply | New | First try, 35 min |
-| 410 | Split Array Largest Sum | H | Required · Apply | New | First try, inside Saturday's mock |
-| 71 | Simplify Path | M | Required · practical | Solved Mar 2026, 4 submits (shaky: last seen before May) | Cold redo, ≤ 25 min |
-| 2398 | (Friday check: don't open it before Friday) | H | Check | Untouched | 45 min, alone, Friday |
-
-**Old solves** (20, 739, 146, 71) get a cold redo as their first attempt this week, marked **Clean / Shaky / Failed**, and that result starts their spacing. **Never solved** (33, 84, 1438, 410) get normal first tries, marked **Solved alone / Needed the solution**. The coding page's other Learn rows (907, 239, 875) are old solves, so they're in §9 as extras. If the page shows them as due, tell me and I'll recount the cap.
-
-### 0c. Day by day
-
-| Day | Reviews first (blank editor, ≤ 25 min each) | Infra / apply | Code: new | Other |
-| --- | --- | --- | --- | --- |
-| **Mon Oct 19** | **3, 1, 11, 49** (W1, Review 1) | **Recall first:** answer §2 and the three ★ prompts in §5 aloud, cold. *Then* read (list below), only for what you missed (45) | §1 template drill (15). **No new problem: 8 due** | Recall warm-up (10) |
-| **Tue Oct 20** | **992, 974, 1248** (W1, Review 1) | §3 lab: dig +trace, curl -v, ss, tcpdump (50) | **84**: Learn row | Recall warm-up (10) |
-| **Wed Oct 21** | **933** (W1, Review 1) · **84** (Review 1) | ★ Explain-aloud list, **no notes, recorded** (25) · Drill 1 aloud (30; the plan's Wednesday slot) | **33 ⚑**: never solved | — |
-| **Thu Oct 22** | **3, 1, 11, 49** (Review 2, with a twist) · **33** (Review 1) | Story practice §8 (20) | **1438** (Learn: first deque problem) + **71** (mixed: practical, cold redo) | — |
-| **Fri Oct 23** | **992, 974, 1248** (Review 2) · **1438, 71** (Review 1) | Design §7: **your drawing first** (45), then read K7 and mark gaps · Drill 2 aloud (30) | **2398** check, 45 min, alone | — |
-| **Sat Oct 24** | **933, 84** (Review 2) · **2398** (Review 1) | Design redrawn from memory (90) · cheat-sheet writing · **90-min debrief** | **75-min mock** (0e) | — |
-| **Sun Oct 25** | **33** (Review 2) · **410** (Review 1) | Cheat sheet rewritten from memory (30) · tracker row · plan Week 3 | Extras (≤ 60): **146, 20, 739** (cold redos) | — |
-
-**Reviews due each morning, if every redo is Clean:** Mon 8 · Tue 4 · Wed 2 · Thu 5 · Fri 5 · Sat 3 · Sun 2 · next Mon (Oct 26) 5. Thursday and Friday sit exactly at the cap.
-
-**Shaky** brings a problem back 2 days later at the same stage, and **Failed** brings it back the next day. Either one can push a morning over 5, so **tell me each result and I'll recount before you start.** If a morning is over 5, that day's new problem slides and the reviews take its slot.
+| Day | Do |
+| --- | --- |
+| **Mon** | Answer §2 and the three ★ prompts in §5 aloud, cold. *Then* read (list below), only for what you missed (45) |
+| **Tue** | §3 lab: dig +trace, curl -v, ss, tcpdump (50) |
+| **Wed** | ★ explain-aloud list, no notes, recorded (25) · §6 Drill 1 aloud (30) |
+| **Thu** | §1 scripting exercise (35) · §8 story practice (20) |
+| **Fri** | §7 design, your drawing first (45), then K7 · §6 Drill 2 aloud (30) |
+| **Sat** | 75-minute mock: intro (5), scripting exercise you have not opened (30), one troubleshooting scenario (20), URL-to-response explain (10), your questions (5) · design redrawn (45) · debrief (45) |
+| **Sun** | Cheat sheet rewritten from memory (30) · log every miss |
 
 **Monday reading (only after the cold recall):**
 - Julia Evans' zines: *How DNS Works!* and *Bite Size Networking!* (wizardzines.com). If you don't own them, the free ones are *Networking! ACK!* and *Let's learn tcpdump!*. Optional hands-on: messwithdns.net.
 - TLS: *The Illustrated TLS 1.3 Connection* (tls13.xargs.org). Read the handshake records only (ClientHello through client Finished).
 
-### 0d. If you're starting today (the pack landed Tue Oct 20, 01:00)
-
-If none of Monday's column happened, use this instead. It keeps the cap, Friday's check and Saturday's mock.
-
-| Day | Reviews first | Rest of the day |
-| --- | --- | --- |
-| Tue Oct 20 | 3, 1, 11, 49 | Monday's column: recall-first reading, template drill. No new problem (8 due) |
-| Wed Oct 21 | 992, 974, 1248 | Lab · **84** (Learn row) |
-| Thu Oct 22 | 933 · 84 (R1) | **33 ⚑** · Explain-aloud (recorded) · Drill 1 · story practice |
-| Fri Oct 23 | 3, 1, 11, 49 (R2) · 33 (R1) = 5 | **2398** check · design drawing + compare · Drill 2 |
-| Sat Oct 24 | 992, 974, 1248 (R2) · 2398 (R1) | Mock: P1 timed redo (84 or 33), P2 **410** · redraw · sheet · debrief |
-| Sun Oct 25 | 933, 84 (R2) · 410 (R1) | Cheat sheet from memory · extras: **1438 + 71** · tracker |
-| Mon Oct 26 | (Week 3 starts) | **146, 20, 739** carry over as Week 3 Monday's code block, before any Week 3 new problem |
-
-### 0e. Problem-session rules
-
-- Say **"start 84"** (or any number) and I'll log the start time. For each problem: the 60-second approach aloud, brute force first, and the complexity before the code ("Real Engineers Always Build Code Tests Often").
-- **Hints:** for first tries, one rung per request, and only after 25 min stuck. The rungs go pattern name → data structure → key insight → skeleton. A **Learn row (84) gets the full 40 minutes before any hint.** I never write or rewrite your code, and if you ask for the solution I'll offer the next rung instead.
-- **Cold redos and reviews:** blank editor, no notes, ≤ 25 min. Review 2 adds a twist: change one constraint and say what breaks. Review 3 is recorded, with two edge cases traced.
-- **Marks:** **Clean** means first submit, < 25 min, no hint. **Shaky** means slow, 2+ submits, or one hint. **Failed** means not finished or needed the solution. After two Fails on the same problem, solve one more problem with the same pattern before you retry it.
-- **Compiling:** I'll run `g++ -std=c++17 -Wall -Wextra` on your file and show you compile errors. I won't show fixes.
-
-### 0f. ⚑ LC 33 is never solved, and the final gate requires it
-
-- **Slot:** Wed Oct 21 (Thu Oct 22 if you're starting late). The plan puts never-solved core problems on Tuesday. The review backlog pushed it one day.
-- **It counts only if it's a real first try:** you say "start 33", 35 min alone, no reading about rotated arrays beforehand, hint rungs only after 25 min stuck. Keep 153, 81 and 154 closed until you've attempted it (§9).
-- **Backup slots if Wednesday slips:** Thursday's first code slot, then Sunday's first extras slot. **The week does not close without it.** Either result goes on the review schedule (Review 1 the next day).
-
-### 0g. Saturday mock and debrief
-
-- **Mock (75 min, recorded, coding only in weeks 1–2):**
-  - 5 min: your 90-second intro (Week 1 §8a).
-  - **P1: a timed redo, 25 min.** I pick it at the start from 84 / 33 / 1438 / 71. If it's due that day, it counts as that review.
-  - **P2: 410, first attempt, about 35 min.**
-  - 5 min: your questions.
-- **Scoring:** 1–4 per area, with evidence, on Approach, Working code, Fluency, Testing, Communication and Composure. **Design depth** is scored on Saturday's redraw and **Troubleshooting** on Friday's Drill 2, so all eight areas get a number this week.
-- **Cheat sheet (one page):** top, the 5 things you'd say; middle, commands and failure modes; bottom, 3 interview questions and the story that fits. I'll save it as `cheat_sheets/week02_networking.md`.
-- **Debrief (90 min):** I interview you on the mock and the week's stalls, and each stall becomes an error-log row (with rep dates) plus one drill. Then this week's flashcards, and the review numbers for the tracker.
-- **This week runs ~17 h, not 15, because of the backlog.** If time runs short, cut in this order: §9 extras → lab step L6c → Sunday's extras (they carry to Monday). **Never cut:** reviews, 33, the check, the mock.
-
 ---
 
-## 1. C++ template drill (target: under 15 min, compiled, asserts passing)
+## 1. Practical scripting: concurrent endpoint checker
 
-Use a blank file and no notes. Compile with `g++ -std=c++17 -Wall -Wextra drill.cpp && ./a.out`. Write the headers explicitly from memory (no `<bits/stdc++.h>` on Apple clang). If you can't finish in 15 min, the template goes on the review schedule like a problem.
+**Exercise:** `scripting/ex02_healthcheck.py` · tests: `scripting/tests/test_ex02.py` · 35 minutes, standard library only.
 
-| # | Function | Spec |
-| --- | --- | --- |
-| T1 | `boundaries(a)` | **One pass, one stack.** Returns `prv[i]` = index of the previous **strictly smaller** element (or −1) and `nxt[i]` = index of the next **smaller-or-equal** element (or n) |
-| T2 | `windowMin(a, k)` | Minimum of every length-k window, O(n), using a deque |
-| T3 | `firstTrue(lo, hi, ok)` | `ok` is F…F T…T on [lo, hi] and `ok(hi)` is true. Returns the first true |
-| T4 | `lastTrue(lo, hi, ok)` + `floorSqrt(n)` | Mirror of T3: `ok` is T…T F…F and `ok(lo)` is true. Returns the last true. `floorSqrt` must use `lastTrue` and must not overflow |
+**Why it's in this week:** A bounded worker pool with timeouts is the core of every health checker, crawler and fleet script.
 
-Asserts your code must pass:
-```
-a = {3,1,2,4,2}
-prv == {-1,-1,1,2,1}
-nxt == {1,5,4,4,5}
-windowMin({4,2,12,3,8,1,7}, 3) == {2,2,3,1,1}
-windowMin(a, 1) == a
-firstTrue(0, 100, x*x >= 50) == 8
-firstTrue(7, 7, always true) == 7
-floorSqrt(0)==0, floorSqrt(1)==1, floorSqrt(15)==3, floorSqrt(16)==4
-floorSqrt(2147483647) == 46340
-sum over i of (i - prv[i]) * (nxt[i] - i) == n*(n+1)/2
-```
+1. Say the approach and the failure cases aloud before typing (3 min).
+2. Fill in the stub, then run `python3 -m unittest tests.test_ex02 -v` from `scripting/`.
+3. Answer aloud:
+   - Why must the concurrency be bounded, and what on the client runs out first if it is not?
+   - What is the difference between a connect timeout, a read timeout and a total deadline?
+   - Which exceptions mean "the target is down", and which mean "the checker is broken"?
 
-Answer these aloud after the code compiles:
-1. In T1, which comparison in the pop loop (`>=` or `>`) gives "previous strictly smaller" and "next smaller-or-equal" at the same time? What happens to both arrays if you flip it?
-2. What does `(i − prv[i]) × (nxt[i] − i)` count? With repeated values, why does the strict / non-strict split count every subarray exactly once? (That's what the last assert checks.)
-3. Why is T1 O(n) even though it has a `while` inside a `for`?
-4. T2: why does the deque hold indices and not values? Why is checking only the front enough to evict expired elements?
-5. T4: why must `mid` round **up**? Trace `lo=3, hi=4, ok(4)=false` with round-down.
-6. T3 never evaluates `ok(hi)`. Why not, and how does that let you handle "no answer exists"?
-7. Why `x <= n / x` and not `x * x <= n`?
+Hint rungs are at the bottom of `scripting/README.md`. Open one at a time, and only after 20 minutes stuck.
 
 ---
 
@@ -296,8 +207,8 @@ Predict:
 | C6 | Command | Check a server's certificate chain, its expiry and its SAN from the CLI. What changes if you leave out SNI? |
 | C7 | Command | Break one HTTPS request into DNS / connect / TLS / first-byte times |
 | C8 | Explain | Thousands of CLOSE_WAIT sockets: whose bug is it, and why doesn't the kernel clean them up? |
-| C9 | Template | Write the monotonic deque skeleton for the max of every length-k window |
-| C10 | Template | Write `firstTrue` for binary search on the answer, plus the two conditions you must state before using it |
+| C9 | Explain | Security group vs network ACL vs host firewall: which are stateful, and what does each drop look like to the client? |
+| C10 | Command | Large responses hang but small ones work. How do you prove it is MTU, and what is the fix? |
 
 ---
 
@@ -332,7 +243,7 @@ Out loud, 30 min each: **C**larify → **S**cope → **S**tabilize → **H**ypot
 
 > Design rate limiting for a public API served by **200 gateway nodes in 3 regions**, peaking at **1M requests/s** globally, with **10M API keys**. Limits are per API key (e.g. 1,000 requests/min with short bursts allowed), per client IP for unauthenticated traffic, and per-endpoint overrides for expensive calls. Rejected requests get a **429** with `Retry-After`. The limiter may add at most **2 ms at p99**, and the API must keep serving if the limiter's storage fails.
 
-45 min on paper. **Draw before you talk.** Fill all six boxes, then compare with your **Oct 10 baseline** and the reference outline in the key. (Gate 1 asks for this in 45 min *with failure modes*.)
+45 min on paper. **Draw before you talk.** Fill all six boxes, then compare with the reference outline in the key. (Gate 1 asks for this in 45 min *with failure modes*.)
 
 | Step | Time | Your page must show |
 | --- | --- | --- |
@@ -371,155 +282,9 @@ Follow-ups to prepare (answer from memory, real facts only):
 - Encryption in transit: TLS / mTLS between services, and how *certificates* were rotated. (This is this week's TLS tie-in.) ______
 
 ---
-
-## 9. Template test bank (LeetCode, outside this week's scheduled set)
-
-Use these after the scheduled set, or when a template fails Monday's drill. Each first try goes on the redo schedule. The twist column is a question to answer before you code, not a hint.
-
-**T1: monotonic stack / previous–next smaller**
-| LC | Problem | Diff | Twist vs template |
-| --- | --- | --- | --- |
-| 496 | Next Greater Element I | E | The template in the other direction: what flips? |
-| 503 | Next Greater Element II | M | Circular: how many passes, and what do you push on the second? |
-| 901 | Online Stock Span | M | Streaming: the stack must store something besides indices |
-| 907 | Sum of Subarray Minimums | M | Coding-page Learn row (old solve). Drill Q2 in practice. Mod arithmetic |
-| 2104 | Sum of Subarray Ranges | M | 907 run twice: what's the second run? |
-| 85 | Maximal Rectangle | H | **Do after 84.** Say the reduction aloud before coding |
-| 1944 | Number of Visible People in a Queue | H | What does each pop *count*? |
-
-**T2: monotonic deque**
-| LC | Problem | Diff | Twist vs template |
-| --- | --- | --- | --- |
-| 239 | Sliding Window Maximum | H | Coding-page Learn row (old solve). T2 with max instead of min |
-| 1696 | Jump Game VI | M | The deque holds DP values, not array values |
-| 1425 | Constrained Subsequence Sum | H | Like 1696, but you may skip starting points: what changes? |
-| 1499 | Max Value of Equation | H | Rewrite the expression so one part depends only on j |
-| 862 | Shortest Subarray with Sum at Least K | H | The deque runs over prefix sums. Why does the front get popped for a *different* reason here? |
-
-**T3/T4: binary search on the answer**
-| LC | Problem | Diff | Twist vs template |
-| --- | --- | --- | --- |
-| 875 | Koko Eating Bananas | M | Coding-page Learn row (old solve). State lo, hi and why ok() is monotone |
-| 1283 | Find the Smallest Divisor Given a Threshold | M | Same shape as 875: write it in under 10 min |
-| 1482 | Minimum Number of Days to Make m Bouquets | M | When is the answer −1, *before* you search? |
-| 1552 | Magnetic Force Between Two Balls | M | Maximize the minimum: firstTrue or lastTrue? |
-| 2226 | Maximum Candies Allocated to K Children | M | Where does lo start, and what does 0 mean? |
-| 1011 | Capacity To Ship Packages Within D Days | M | **Hold until after your 410 attempt** |
-| 2064 | Minimized Maximum of Products Distributed to Any Store | M | **Hold until after 410.** The check uses ceiling division |
-| 2141 | Maximum Running Time of N Computers | H | Why is the check not "each computer independently"? |
-
-**Rotated arrays (only after your 33 first attempt)**
-| LC | Problem | Diff | Twist vs template |
-| --- | --- | --- | --- |
-| 153 | Find Minimum in Rotated Sorted Array | M | What does comparing to `a[hi]` tell you that `a[lo]` doesn't? |
-| 81 | Search in Rotated Sorted Array II | M | Duplicates: which case loses the log n bound, and why? |
-| 154 | Find Minimum in Rotated Sorted Array II | H | The worst case is O(n): give the input |
-
-**Stacks for parsing (after 20 and 71)**
-| LC | Problem | Diff | Twist vs template |
-| --- | --- | --- | --- |
-| 1249 | Minimum Remove to Make Valid Parentheses | M | What goes on the stack, characters or indices? |
-| 150 | Evaluate Reverse Polish Notation | M | Operand order on `-` and `/` |
-| 394 | Decode String | M | Two stacks, or one stack of pairs? |
-| 32 | Longest Valid Parentheses | H | What's the stack's sentinel, and when do you reset it? |
-| 224 | Basic Calculator | H | What do you push when you see `(`? |
-
-**Suggested order:** 496 → 901 → 2104 → 85 → 1696 → 1425 → 1283 → 1552 → 1011 → 153 → 862 → 2141. That's one clean pass over all four templates, ending on two Hards.
-
----
 ---
 
 # ANSWER KEY
-
-## K1. Template drill
-
-```cpp
-#include <cassert>
-#include <deque>
-#include <iostream>
-#include <utility>
-#include <vector>
-using namespace std;
-using ll = long long;
-
-// T1. Monotonic stack, one pass: previous STRICTLY smaller (or -1), next smaller-OR-EQUAL (or n).
-pair<vector<int>, vector<int>> boundaries(const vector<int>& a) {
-    const int n = a.size();
-    vector<int> prv(n, -1), nxt(n, n), st;           // st holds indices, values increasing
-    for (int i = 0; i < n; ++i) {
-        while (!st.empty() && a[st.back()] >= a[i]) { // a[i] is the next <= for everything it pops
-            nxt[st.back()] = i;
-            st.pop_back();
-        }
-        prv[i] = st.empty() ? -1 : st.back();         // survivor is strictly smaller
-        st.push_back(i);
-    }
-    return {prv, nxt};
-}
-
-// T2. Monotonic deque: min of every length-k window. Values increasing front to back.
-vector<int> windowMin(const vector<int>& a, int k) {
-    deque<int> dq;
-    vector<int> out;
-    for (int i = 0; i < (int)a.size(); ++i) {
-        while (!dq.empty() && a[dq.back()] >= a[i]) dq.pop_back(); // can never be the min again
-        dq.push_back(i);
-        if (dq.front() <= i - k) dq.pop_front();                   // slid out of the window
-        if (i >= k - 1) out.push_back(a[dq.front()]);
-    }
-    return out;
-}
-
-// T3. Binary search on the answer: ok() is F..F T..T on [lo, hi], ok(hi) must be true.
-template <class F>
-ll firstTrue(ll lo, ll hi, F ok) {
-    while (lo < hi) {
-        ll mid = lo + (hi - lo) / 2;          // rounds down: hi = mid always shrinks
-        if (ok(mid)) hi = mid; else lo = mid + 1;
-    }
-    return lo;
-}
-
-// T4. Mirror: ok() is T..T F..F on [lo, hi], ok(lo) must be true. Returns the last true.
-template <class F>
-ll lastTrue(ll lo, ll hi, F ok) {
-    while (lo < hi) {
-        ll mid = lo + (hi - lo + 1) / 2;      // rounds UP, or lo = mid loops forever
-        if (ok(mid)) lo = mid; else hi = mid - 1;
-    }
-    return lo;
-}
-ll floorSqrt(ll n) {
-    return lastTrue(0, n, [&](ll x) { return x == 0 || x <= n / x; });   // x*x <= n without overflow
-}
-
-int main() {
-    vector<int> a{3, 1, 2, 4, 2};
-    auto [prv, nxt] = boundaries(a);
-    assert((prv == vector<int>{-1, -1, 1, 2, 1}));
-    assert((nxt == vector<int>{1, 5, 4, 4, 5}));
-    assert((windowMin({4, 2, 12, 3, 8, 1, 7}, 3) == vector<int>{2, 2, 3, 1, 1}));
-    assert(windowMin(a, 1) == a);
-    assert(firstTrue(0, 100, [](ll x) { return x * x >= 50; }) == 8);
-    assert(firstTrue(7, 7, [](ll) { return true; }) == 7);
-    assert(floorSqrt(0) == 0 && floorSqrt(1) == 1 && floorSqrt(15) == 3 && floorSqrt(16) == 4);
-    assert(floorSqrt(2147483647LL) == 46340);
-    ll total = 0;                                         // contribution check for Q2
-    for (int i = 0; i < (int)a.size(); ++i) total += (ll)(i - prv[i]) * (nxt[i] - i);
-    assert(total == (ll)a.size() * (a.size() + 1) / 2);
-    cout << "all templates pass\n";
-}
-```
-(This key was compiled and run with Apple clang, `-std=c++17 -Wall -Wextra`, and prints `all templates pass`.)
-
-**Drill answers**
-1. **`>=`.** It pops equal values too, so the survivor below `i` is strictly smaller (prv), and every popped index, including equal ones, gets `i` as its next smaller-or-equal (nxt). With `>`, equal values survive: prv becomes "previous smaller-or-equal" and nxt becomes "next strictly smaller". Both flip together.
-2. It counts the subarrays in which `a[i]` is the minimum: there are `i − prv[i]` choices of left end and `nxt[i] − i` choices of right end. The left side may include values equal to `a[i]` (the stop is strictly smaller), but the right side stops at the first equal value. So each subarray is assigned to the **rightmost** occurrence of its minimum, exactly once, and the total is n(n+1)/2. If both sides used the same comparison, ties would be counted twice (both strict) or not at all (both non-strict). This is the "duplicates rule" interviewers check.
-3. Each index is pushed once and popped at most once, so all the `while` iterations together are ≤ n. That's amortized O(n) total.
-4. With indices you can tell whether the front has left the window (`front ≤ i − k`). Values can't tell you that. Only the front can be expired: everything behind it is newer (larger index), so if the front is still inside the window, so is everything else.
-5. With round-down, `lo=3, hi=4` gives `mid=3`, and if `ok(3)` is true then `lo = 3`, which makes no progress, so it loops forever. Rounding up gives `mid=4`: if `ok(4)` is false, `hi = 3` and the loop ends at `lo = 3`.
-6. While `lo < hi`, `mid < hi` always, so `ok(hi)` is never called. Pass `hi = last + 1` as a sentinel meaning "true by definition", and a result of `last + 1` means no answer exists. The mirror holds for lastTrue: `ok(lo)` is never called, so use `lo = first − 1`.
-7. `x * x` overflows `long long` once x passes ~3·10^9, and hi = n can be far bigger than that. `x ≤ n / x` (integer division, x > 0) is exactly equivalent to `x² ≤ n` for integers.
 
 ## K2. Infra brief: the 5 things you'd say
 
@@ -632,17 +397,8 @@ int main() {
 - **C6.** `openssl s_client -connect host:443 -servername host -showcerts </dev/null` gives the chain and `Verify return code: 0 (ok)`. Pipe it to `openssl x509 -noout -subject -issuer -dates` (and `-ext subjectAltName` on OpenSSL ≥ 1.1.1). Leave out SNI and a shared front end serves the default certificate or aborts the handshake (seen on example.com: **alert 40**, no peer certificate).
 - **C7.** `curl -s -o /dev/null -w 'dns=%{time_namelookup} connect=%{time_connect} tls=%{time_appconnect} ttfb=%{time_starttransfer} total=%{time_total}\n' URL`. The times are **cumulative**, so subtract neighbours to get each phase.
 - **C8. CLOSE_WAIT.** The peer sent FIN and the kernel ACKed it, but **your application never called `close()`**. The kernel can't close a socket the app still owns, so there's no timeout. It's an app bug: an unclosed response body or connection, a stuck worker, or a pool that leaks. Each socket holds an fd, so it ends in EMFILE. `ss -tanp state close-wait` tells you which process.
-- **C9.**
-  ```cpp
-  deque<int> dq;                                                   // indices, values decreasing
-  for (int i = 0; i < n; ++i) {
-      while (!dq.empty() && a[dq.back()] <= a[i]) dq.pop_back();
-      dq.push_back(i);
-      if (dq.front() <= i - k) dq.pop_front();
-      if (i >= k - 1) out.push_back(a[dq.front()]);
-  }
-  ```
-- **C10.** `while (lo < hi) { mid = lo + (hi - lo) / 2; if (ok(mid)) hi = mid; else lo = mid + 1; } return lo;` State two things before you use it: **(1) ok() is monotone** over [lo, hi] (F…F T…T), and **(2) the answer lies in [lo, hi]** (hi is a valid answer, or a sentinel).
+- **C9.** **Security groups** (and most cloud firewalls) are **stateful**: allow the request and the reply is allowed. **Network ACLs** are **stateless** and per subnet, so the return traffic needs its own rule for the ephemeral port range. A **host firewall** (nftables/iptables) is stateful through conntrack. A silent DROP looks like a **timeout**; a REJECT, or nothing listening, looks like an instant **connection refused**.
+- **C10.** `ping -M do -s 1472 host` (Linux) or `ping -D -s 1472 host` (macOS): 1472 + 28 bytes of headers = 1500. If 1472 fails and 1372 works, the path MTU is smaller than your interface's. It only hangs when ICMP "fragmentation needed" is blocked, so path MTU discovery never learns the size. Fix: clamp the TCP MSS on the tunnel, lower the interface MTU, or allow ICMP type 3 code 4.
 
 ## K5. Teach-back must-hit checklist
 
