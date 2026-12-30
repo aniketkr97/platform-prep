@@ -1,61 +1,41 @@
-# WEEK PACK — Week 1 (Oct 12–18): Linux and processes
+# WEEK PACK — Week 1: Linux and processes
 
-Infra layer: signals, memory, files, cgroups · Code: prefix sums + sliding / exactly-K windows · Design: URL health-check service · Gates ahead: Oct 31, Nov 21, Dec 12, Dec 19
+Infra layer: signals, memory, files, cgroups · Script: streaming log analysis · Design: URL health-check service · Story: 90-second intro, the 400-VM rolling reboot
 
-**Rule for this file:** do every section cold first. All answers are in the **ANSWER KEY** at the bottom. Don't scroll down until you've attempted the section.
-
----
-
-## 0. This week's code (from the plan, in order)
-
-Clear due reviews first. If more than 5 are due, do no new problems that day. LC 1 (11 submits) and LC 3 (23 submits) are shaky, so they go first in reviews.
-
-| Day | Code block | Problems |
-| --- | --- | --- |
-| Mon Oct 12 | Template drill (§1), then required row 1 | 974 Subarray Sums Divisible by K |
-| Tue Oct 13 | Required row 2 + any core you've never solved | 1248 Count Number of Nice Subarrays |
-| Wed Oct 14 | Required row 3 + the practical row | 992 Subarrays with K Different Integers · 933 Number of Recent Calls |
-| Thu Oct 15 | Rest of the core four, then "after required" rows | 1 Two Sum · 49 Group Anagrams · 3 Longest Substring Without Repeating Characters · 11 Container With Most Water |
-| Fri Oct 16 | End-of-week check: unseen, 45 min, alone | **2444** (don't open it before Friday) |
-
-For each problem, say "start 974" (or whichever number) and I'll log the start time. Hints come one rung at a time, and only after 25 minutes stuck.
+**Rule for this file:** do every section cold first. Every answer, note, hint and reference is in the **ANSWER KEY** at the bottom. Don't scroll down until you've attempted the section.
 
 ---
 
-## 1. C++ template drill (target: under 15 min, compiled, asserts passing)
+## 0. This week's plan
 
-Use a blank file and no notes. Compile with `g++ -std=c++17 -Wall -Wextra drill.cpp && ./a.out`.
-⚠ On your Mac, `<bits/stdc++.h>` **does not exist** (Apple clang). Write the explicit headers from memory, which is part of the drill.
+Reviews first every morning, then the day's row. Days are a sequence, not calendar dates, so you can start this pack on any day.
 
-Write these five functions plus a `main` with asserts:
+| Day | Do |
+| --- | --- |
+| **Mon** | §2 infra brief and the ★ prompts in §5, cold and aloud. Then read K2, only for what you missed |
+| **Tue** | §3 lab (50 min) |
+| **Wed** | ★ teach-backs recorded, no notes (25) · §6 Drill 1 (30) |
+| **Thu** | §1 scripting exercise (35) · §8 story practice (20) |
+| **Fri** | §7 design, your drawing first (45), then K7 · §6 Drill 2 (30) |
+| **Sat** | Redraw the design from memory (45) · flashcards · one timed drill with someone playing the interviewer |
+| **Sun** | One-page cheat sheet from memory · log every miss with its root cause |
 
-| # | Function | Spec |
-| --- | --- | --- |
-| T1 | `buildPrefix(a)` | `pre` such that `sum(l..r)` is one subtraction |
-| T2 | `countSumEquals(a, target)` | number of subarrays summing to `target`; must work with negatives |
-| T3 | `maxSumFixed(a, k)` | max sum over all length-k windows |
-| T4 | `longestAtMost(a, s)` | longest window with sum ≤ s, `a` non-negative |
-| T5 | `atMost(a, k)` + `exactly(a, k)` | count subarrays with sum ≤ k (non-negative `a`), then exactly k from that |
+---
 
-Asserts your code must pass:
-```
-a = {1,0,1,0,1}
-pre[5] - pre[1] == 2
-countSumEquals(a, 2) == 4
-countSumEquals({1,-1,0}, 0) == 3
-maxSumFixed({2,1,5,1,3,2}, 3) == 9
-longestAtMost({3,1,2,1,1,4}, 5) == 4
-exactly(a, 2) == 4
-exactly(a, 0) == countSumEquals(a, 0)
-```
+## 1. Practical scripting: summarise an access log
 
-Answer these aloud after the code compiles:
-1. Why is `pre` of size n+1, and what is `pre[0]`?
-2. In T2, why does the map start with one entry, and what goes wrong if you insert before you query?
-3. In T5, what does `cnt += r - l + 1` count, exactly?
-4. Why does `exactly(K) = atMost(K) − atMost(K−1)` hold? What property of the window cost must be true?
-5. When does the shrinking-window template (T4/T5) break, and which template do you switch to?
-6. What's the overflow risk in T2 at n = 10^5, |a[i]| ≤ 10^9?
+**Exercise:** `scripting/ex01_logtop.py` · tests: `scripting/tests/test_ex01.py` · 35 minutes, standard library only.
+
+**Why it's in this week:** The most common "write a small script" question in platform loops: a large log, a few aggregates, no loading it all into memory.
+
+1. Say the approach and the failure cases aloud before typing (3 min).
+2. Fill in the stub, then run `python3 -m unittest tests.test_ex01 -v` from `scripting/`.
+3. Answer aloud:
+   - Which parts of your answer grow with the size of the file, and which with the number of distinct IPs?
+   - What would you do with one-liners (`awk`, `sort`, `uniq -c`) instead, and when does that stop being enough?
+   - How would you follow a file that is being rotated while you read it?
+
+Hint rungs are at the bottom of `scripting/README.md`. Open one at a time, and only after 20 minutes stuck.
 
 ---
 
@@ -229,8 +209,8 @@ Predict: the exit code, the `memory.events` counters, the CPU% `top` shows for t
 | C6 | Command | p99 latency spikes, average CPU well under the container limit. What do you read? |
 | C7 | Command | A process is stuck. How do you see what it's waiting on? |
 | C8 | Command | `Too many open files`. What do you check? |
-| C9 | Template | Write the skeleton for counting subarrays with exactly K (window cost monotone). |
-| C10 | Template | Write the skeleton for counting subarrays whose sum is `target` (negatives allowed). |
+| C9 | Command | A box is slow and you have 60 seconds. Which commands do you run, and what does each rule in or out? |
+| C10 | Command | A systemd service keeps restarting. How do you find out why, and what stops the restart loop? |
 
 ---
 
@@ -310,153 +290,9 @@ Follow-ups to prepare (answer from memory, real facts only):
 - How would you build this as a service for 13,000 VMs? (This is the Week 9 fleet-orchestrator design.)
 
 ---
-
-## 9. Template test bank (LeetCode, outside this week's scheduled set)
-
-Use these as extra problems after the required rows, or when a template fails the Monday drill. Each first try goes on the redo schedule. The twist column is a question to answer before you code, not a hint.
-
-**T1: prefix sums**
-| LC | Problem | Diff | Twist vs template |
-| --- | --- | --- | --- |
-| 303 | Range Sum Query – Immutable | E | None. This is T1 itself |
-| 724 | Find Pivot Index | E | Which two prefix values do you compare at each index? |
-| 304 | Range Sum Query 2D – Immutable | M | What's the 2D inclusion–exclusion formula, and why size (m+1)×(n+1)? |
-| 238 | Product of Array Except Self | M | Prefix *and* suffix, in O(1) extra space |
-
-**T2: prefix + hashmap**
-| LC | Problem | Diff | Twist vs template |
-| --- | --- | --- | --- |
-| 560 | Subarray Sum Equals K | M | None. This is T2 itself |
-| 930 | Binary Subarrays With Sum | M | Solve it twice, with T2 and with T5. Which edge case does each handle differently? |
-| 525 | Contiguous Array | M | Asks for longest, not a count: what goes in the map instead? |
-| 523 | Continuous Subarray Sum | M | **Do after 974.** Length ≥ 2: how does that change the map? |
-| 1590 | Make Sum Divisible by P | M | **Do after 974.** Shortest, and the target comes from the whole array |
-| 1074 | Number of Submatrices That Sum to Target | H | T1 in 2D plus T2. Which dimension do you collapse? |
-
-**T3: fixed window**
-| LC | Problem | Diff | Twist vs template |
-| --- | --- | --- | --- |
-| 643 | Maximum Average Subarray I | E | None. This is T3 itself |
-| 1456 | Maximum Number of Vowels in a Substring of Given Length | M | The window state is a count, not a sum |
-| 1423 | Maximum Points You Can Obtain from Cards | M | Taking from the ends: what's the window you *don't* take? |
-| 2461 | Maximum Sum of Distinct Subarrays With Length K | M | The window also needs a validity check |
-
-**T4: variable window (longest/shortest)**
-| LC | Problem | Diff | Twist vs template |
-| --- | --- | --- | --- |
-| 209 | Minimum Size Subarray Sum | M | Shortest with sum ≥ target: where does the "record" line move? |
-| 1004 | Max Consecutive Ones III | M | What's the window cost? |
-| 1838 | Frequency of the Most Frequent Element | M | Needs preprocessing first; what makes the cost monotone? |
-| 1658 | Minimum Operations to Reduce X to Zero | M | Reframe it as a T4 window |
-| 904 | Fruit Into Baskets | M | **Do after 992.** Cost is the number of distinct values |
-| 862 | Shortest Subarray with Sum at Least K | H | **Drill Q5 in practice.** Negatives break T4; needs Week 2's monotonic deque. Try it now, fail fast, and note *why* T4 fails |
-
-**T5: atMost / exactly-K counting**
-| LC | Problem | Diff | Twist vs template |
-| --- | --- | --- | --- |
-| 713 | Subarray Product Less Than K | M | None. This is T5's atMost with a product. Edge: k ≤ 1 |
-| 2302 | Count Subarrays With Score Less Than K | H | Cost = sum × length. Is it still monotone? |
-| 1358 | Number of Substrings Containing All Three Characters | M | "At least" instead of "at most": how does the count line change? |
-| 2962 | Count Subarrays Where Max Element Appears at Least K Times | M | At-least counting again |
-| 2537 | Count the Number of Good Subarrays | M | Cost = number of equal pairs; how does it update incrementally? |
-| 3306 | Count of Substrings Containing Every Vowel and K Consonants II | M | Exactly-K, with an extra constraint on the window |
-| 795 | Number of Subarrays with Bounded Maximum | M | **Hold until after Friday's check.** Too close to it |
-
-**Suggested order:** 303 → 560 → 643 → 209 → 713 → 930 (both ways) → 1004 → 1358 → 2302 → 1074. That's one clean pass over all five templates, ending on two Hards.
-
----
 ---
 
 # ANSWER KEY
-
-## K1. Template drill
-
-```cpp
-#include <cassert>
-#include <climits>
-#include <iostream>
-#include <unordered_map>
-#include <vector>
-using namespace std;
-using ll = long long;
-
-// T1. Prefix sums: pre[i] = a[0] + ... + a[i-1]; sum(l..r) = pre[r+1] - pre[l]
-vector<ll> buildPrefix(const vector<int>& a) {
-    vector<ll> pre(a.size() + 1, 0);
-    for (size_t i = 0; i < a.size(); ++i) pre[i + 1] = pre[i] + a[i];
-    return pre;
-}
-
-// T2. Prefix + hashmap: count subarrays with sum == target (works with negatives)
-ll countSumEquals(const vector<int>& a, ll target) {
-    unordered_map<ll, ll> seen{{0, 1}};          // empty prefix
-    ll run = 0, cnt = 0;
-    for (int x : a) {
-        run += x;
-        auto it = seen.find(run - target);        // query BEFORE insert
-        if (it != seen.end()) cnt += it->second;
-        ++seen[run];
-    }
-    return cnt;
-}
-
-// T3. Fixed-size window: max sum of any length-k window
-ll maxSumFixed(const vector<int>& a, int k) {
-    ll sum = 0, best = LLONG_MIN;
-    for (int r = 0; r < (int)a.size(); ++r) {
-        sum += a[r];
-        if (r >= k) sum -= a[r - k];
-        if (r >= k - 1) best = max(best, sum);
-    }
-    return best;
-}
-
-// T4. Variable window: longest window with sum <= s (non-negative a)
-int longestAtMost(const vector<int>& a, ll s) {
-    int best = 0; ll sum = 0;
-    for (int l = 0, r = 0; r < (int)a.size(); ++r) {
-        sum += a[r];                              // grow
-        while (l <= r && sum > s) sum -= a[l++];  // shrink until valid
-        best = max(best, r - l + 1);              // record
-    }
-    return best;
-}
-
-// T5. Count windows with cost <= k, then exactly-K = atMost(K) - atMost(K-1)
-ll atMost(const vector<int>& a, ll k) {
-    if (k < 0) return 0;
-    ll cnt = 0, sum = 0;
-    for (int l = 0, r = 0; r < (int)a.size(); ++r) {
-        sum += a[r];
-        while (sum > k) sum -= a[l++];
-        cnt += r - l + 1;                         // subarrays ending at r
-    }
-    return cnt;
-}
-ll exactly(const vector<int>& a, ll k) { return atMost(a, k) - atMost(a, k - 1); }
-
-int main() {
-    vector<int> a{1, 0, 1, 0, 1};
-    auto pre = buildPrefix(a);
-    assert(pre[5] - pre[1] == 2);
-    assert(countSumEquals(a, 2) == 4);
-    assert(countSumEquals({1, -1, 0}, 0) == 3);
-    assert(maxSumFixed({2, 1, 5, 1, 3, 2}, 3) == 9);
-    assert(longestAtMost({3, 1, 2, 1, 1, 4}, 5) == 4);
-    assert(exactly(a, 2) == 4);
-    assert(exactly(a, 0) == countSumEquals(a, 0));
-    cout << "all templates pass\n";
-}
-```
-(This key was compiled and run with Apple clang, `-std=c++17 -Wall -Wextra`, and prints `all templates pass`.)
-
-**Drill answers**
-1. `pre[0] = 0` is the empty prefix. With size n+1, `sum(l..r) = pre[r+1] − pre[l]` works for `l = 0` with no special case.
-2. `{0:1}` counts subarrays that start at index 0 (where `run == target`). Inserting before querying lets a prefix match itself, which counts empty subarrays, so `target = 0` over-counts by n.
-3. It counts every subarray that *ends at r* and starts anywhere in `[l, r]`. All of those are valid, because shrinking a valid window keeps it valid.
-4. Sets: {cost ≤ K} minus {cost ≤ K−1} = {cost = K}. This requires **monotone cost**: growing a window never lowers its cost, so the valid starts for each r form a contiguous range `[l, r]`. Examples: sums of non-negatives, the count of distinct values, the count of odd numbers.
-5. With negative numbers (or any non-monotone cost), shrinking can make the window *worse*, so the two-pointer invariant is gone. Switch to T2 (prefix + hashmap, keyed on whatever the prefix encodes).
-6. A prefix can reach 10^14, which overflows `int`. Use `long long` for `run`, the keys, and `cnt` (the count of subarrays is up to ~5·10^9, which also overflows `int`).
 
 ## K2. Infra brief: the 5 things you'd say
 
@@ -503,8 +339,8 @@ int main() {
 - **C6.** `cat /sys/fs/cgroup/<path>/cpu.stat` → `nr_periods`, `nr_throttled`, `throttled_usec` growing; `cat cpu.max` (quota per 100 ms period). Average CPU hides bursts that use up the quota early in each period.
 - **C7.** `ps -o pid,stat,wchan:32,cmd -p PID` (state, plus the kernel function it's sleeping in); `sudo cat /proc/PID/stack`; `sudo strace -fp PID` (which syscall it's blocked in); `sudo lsof -p PID` (which file or socket). D state → I/O/NFS; S in `futex` → lock; S in `recvfrom`/`epoll_wait` → waiting on the network.
 - **C8.** `ls /proc/PID/fd | wc -l` vs `grep 'open files' /proc/PID/limits`; `lsof -p PID | awk '{print $5}' | sort | uniq -c` (what kind of fd is leaking); system-wide `cat /proc/sys/fs/file-nr`. Fix: `LimitNOFILE=` (systemd), `ulimit -n`, fix the leak (sockets not closed, CLOSE_WAIT piling up).
-- **C9.** `atMost(k)`: `if k<0 return 0; for r: add a[r]; while cost>k: remove a[l++]; cnt += r-l+1`. Then `exactly(K) = atMost(K) - atMost(K-1)`. (Full code in K1, T5.)
-- **C10.** `map{{0,1}}; run=0; for x: run+=x; cnt += map[run-target] (query first); ++map[run]`. (Full code in K1, T2.)
+- **C9. First 60 seconds.** `uptime` (load trend) · `dmesg -T | tail` (OOM, disk or NIC errors) · `vmstat 1 5` (`r` > cores = CPU queue; `b` = blocked on I/O; `si/so` = swapping) · `mpstat -P ALL 1 3` (one hot core = a single-threaded bottleneck) · `pidstat 1 3` (which process) · `iostat -xz 1 3` (`await`, `%util`) · `free -m` (read `available`, not `free`) · `sar -n DEV 1 3` and `ss -s` (network). That is USE: utilisation, saturation, errors per resource.
+- **C10. systemd restart loop.** `systemctl status svc` (last exit code or signal) · `journalctl -u svc -b --no-pager | tail -50` · `systemctl show svc -p NRestarts,Result,ExecMainStatus` · `systemctl cat svc` (the unit plus drop-ins). `Result=oom-kill`, `exit-code`, `signal`, `timeout` and `start-limit-hit` each point somewhere different. `StartLimitBurst=` within `StartLimitIntervalSec=` stops the loop; `RestartSec=` spaces it out; `systemctl reset-failed svc` clears it.
 
 ## K5. Teach-back must-hit checklist
 

@@ -1,8 +1,8 @@
 # WEEK PACK — Week 3: Containers
 
-Infra layer: image layers, layer caching, multi-stage builds, non-root, signals and PID 1 · Code: trees that return state (tree DP, rerooting) + a concurrency starter · Design: safely deploying a containerised service to a VM fleet · Story: vulnerability remediation at scale
+Infra layer: image layers, layer caching, multi-stage builds, non-root, signals and PID 1 · Script: a worker that drains on SIGTERM · Design: safely deploying a containerised service to a VM fleet · Story: vulnerability remediation at scale
 
-**Rule for this file:** do every section cold first. Every answer, note, hint and reference is in the **ANSWER KEY** at the bottom. Don't scroll down until you've attempted the section. There is no LeetCode code anywhere in this file: those problems go through the hint ladder only, one rung at a time.
+**Rule for this file:** do every section cold first. Every answer, note, hint and reference is in the **ANSWER KEY** at the bottom. Don't scroll down until you've attempted the section.
 
 Lab starter files (the broken starting points only, no fixes): `week_packs/week03_lab/`.
 
@@ -10,57 +10,17 @@ Lab starter files (the broken starting points only, no fixes): `week_packs/week0
 
 ## 0. This week's plan
 
-### 0a. Dates
+Reviews first every morning, then the day's row. Days are a sequence, not calendar dates, so you can start this pack on any day.
 
-The plan put Week 3 on Oct 26 – Nov 1. This pack was made Sun Nov 1, so the day plan below runs **Mon Nov 2 – Sun Nov 8**. That pushes Week 4 to Nov 9. Gate 1 (planned Sat Oct 31) has no result logged, and it includes "fix 3 broken Dockerfiles in 20 minutes", which is this week's material. Suggested new date: **Sun Nov 8**. If you already did part of Week 3 last week, tell me and I'll recount.
-
-**Also due:** error-log Rep 3 for F1–F8 (Week 2 networking drills) was due Nov 1. Do them Monday as a 15-minute spoken round before anything new. Three of them are in §a.
-
-**Unknown backlog:** I have no redo results for the Week 1–2 problems (the tracker's review queue is blank). Tell me each result before Monday so I can count the >5 cap.
-
-**Docker isn't installed on this Mac** (`docker: command not found`). Install it before Tuesday's lab (§c, step 0).
-
-### 0b. This week's problems
-
-| # | Problem | Diff | Role | Your history (LeetCode, Oct 6) | How it's run |
-| --- | --- | --- | --- | --- | --- |
-| 102 | Binary Tree Level Order Traversal | M | Core | Apr 2026, 1 submit | Cold redo, ≤ 25 min (aim 12) |
-| 236 | Lowest Common Ancestor of a Binary Tree | M | Core | Jan 2026, **7 submits (shaky)** | Cold redo, ≤ 25 min, **first in its day** |
-| 98 | Validate Binary Search Tree | M | Core | **Jan 2025**, 3 submits (fading) | Cold redo, ≤ 25 min |
-| 124 | Binary Tree Maximum Path Sum | H | Core | Jun 2026, **9 submits (shaky)** | Cold redo, ≤ 25 min |
-| 1114 | Print in Order | E | Core (concurrency starter) | Mar 2026, 1 submit | Cold redo, ≤ 15 min |
-| 337 | House Robber III | M | Required · **Learn** | New | Learn row: 40 min alone |
-| 968 | Binary Tree Cameras | H | Required · Apply | New | First try, 50 min |
-| 834 | Sum of Distances in Tree | H | Required · **Learn** | New | Learn row: 40 min alone, 50 total |
-| 609 | Find Duplicate File in System | M | Required · practical | New | First try, 35 min + follow-up aloud |
-| 2581 | (Friday check: don't open it before Friday) | H | Check | Untouched | 45 min, alone, Friday |
-
-⚠ **The coding page's two Week 3 templates (tree DP with three states, rerooting) are worked solutions to 968 and 834.** Don't open them before your first tries on those two, or the tries count as "Needed the solution". Monday's template drill (§d0) uses generic tree templates instead.
-
-⚠ **You solved 1188 (bounded blocking queue) in Mar 2026, 5 submits**, and the coding page's Week 8 template is a full implementation of it. Don't open it before the §d2 starter.
-
-### 0c. Day by day
-
-| Day | Reviews first | Infra / apply | Code | Other |
-| --- | --- | --- | --- | --- |
-| **Mon Nov 2** | W1–W2 backlog (tell me) · error-log F1–F8 Rep 3 aloud (15) | §a warm-up cold (10) → §b questions cold → read → K-b (45) | §d0 template drill (15) → **337** (Learn, 40) | — |
-| **Tue Nov 3** | 337 (R1) | §c labs 1–3 (50+; Docker installed beforehand) | **968** → **236\*** cold redo | Recall warm-up (10) |
-| **Wed Nov 4** | 968, 236 (R1) | §b2 teach-back, recorded, no notes (25) · §e Drill 1 (30) | **834** (Learn) → **609** (practical) | — |
-| **Thu Nov 5** | 834, 609 (R1) | §h cheat sheet from memory (30) · §k story practice (20) | **124\***, **102**, **98**, **1114** cold redos | — |
-| **Fri Nov 6** | 337 (R2) · 124, 102, 98, 1114 (R1) = **5, at the cap** | §f design: your drawing first (40) · §e Drill 2 (30) | **2581** check, 45 min, alone | — |
-| **Sat Nov 7** | 968, 236 (R2) · 2581 (R1) | §j **75-min full-loop mock** · design redrawn from memory (90) · §e Drill 3 timed 20 min · debrief (45) | (mock coding) | — |
-| **Sun Nov 8** | 834, 609 (R2) · mock problem (R1) | Cheat sheet rewritten from memory (30) · **Gate 1?** | §d2 struct drill (20) + blocking-queue starter (40) · extras: 979\*\*, 1373, 1116, 388, 297, 2458 | Plan Week 4 (15) |
-
-\* shaky by history. \*\* 979 is used in Saturday's mock; if the mock used a different problem, it's an extra.
-
-**Week 3 reviews due each morning, if every redo is Clean:** Tue 1 · Wed 2 · Thu 2 · Fri 5 · Sat 3 · Sun 3 · Mon Nov 9: 4. That's before the W1–W2 backlog. Shaky brings an item back in 2 days at the same stage; Failed brings it back tomorrow. **Tell me each result and I'll recount before you start.**
-
-### 0d. Session rules (same as Week 2)
-
-- Say **"start 337"** (or any number) and I log the start time. 60-second approach aloud, brute force first, complexity before code.
-- Hints: one rung per request, only after 25 min stuck. A Learn row gets the full 40 minutes first. No hints at all during the Friday check.
-- I compile your file with `clang++ -std=c++17 -Wall -Wextra` and show compile errors. I never fix or rewrite your code.
-- Marks: first tries **Solved alone / Needed the solution**. Redos **Clean** (first submit, < 25 min, no hint) / **Shaky** (slow, 2+ submits, or one hint) / **Failed**.
+| Day | Do |
+| --- | --- |
+| **Mon** | §a warm-up cold (10) · §b questions cold, then read, then K-b (45) · lab Step 0 install (20) |
+| **Tue** | §c labs 1–3 (50+) |
+| **Wed** | §b2 teach-backs, recorded, no notes (25) · §e Drill 1 (30) |
+| **Thu** | §d scripting exercise (35) · §h cheat sheet from memory (30) · §k story practice (20) |
+| **Fri** | §f design, your drawing first (40) · §e Drill 2 (30) |
+| **Sat** | §j 75-minute full-loop mock · design redrawn from memory (45) · §e Drill 3, timed 20 min · debrief (45) |
+| **Sun** | Cheat sheet rewritten from memory (30) · §d2 concurrency starter (40), optional |
 
 ---
 
@@ -269,56 +229,24 @@ Record each output and explain every number: ______
 
 ---
 
-## (d) Coding
+## (d) Practical scripting
 
-### (d0) Monday template drill (under 15 min, compiled, asserts passing)
+### (d1) Practical scripting: a worker that drains on SIGTERM
 
-Blank file, no notes, explicit headers (no `<bits/stdc++.h>` on Apple clang). `clang++ -std=c++17 -Wall -Wextra drill.cpp && ./a.out`. These are generic tree tools, not any problem's solution.
+**Exercise:** `scripting/ex03_drain.py` · tests: `scripting/tests/test_ex03.py` · 35 minutes, standard library only.
 
-| # | Function | Spec |
-| --- | --- | --- |
-| T1 | `TreeNode* build(const vector<optional<int>>& lv)` | Build a tree from LeetCode's level-order format with nulls |
-| T2 | `vector<int> inorder(TreeNode*)` | Iterative, explicit stack, no recursion |
-| T3 | `Info info(TreeNode*)` | Post-order DFS that **returns** a struct `{height, size, sum}` (height counts nodes, null = 0) |
-| T4 | `rootAt0(n, edges, parent, order)` + `subtreeSizes(n, parent, order)` | From an undirected edge list: parent array and a top-down visit order, **iteratively**; then subtree sizes bottom-up from that order |
+**Why it's in this week:** Lab 2 shows why containers ignore SIGTERM. This is the application side: stop taking work, finish what is in flight, exit before the grace period ends.
 
-Asserts your code must pass:
+1. Say the approach and the failure cases aloud before typing (3 min).
+2. Fill in the stub, then run `python3 -m unittest tests.test_ex03 -v` from `scripting/`.
+3. Answer aloud:
+   - Why should the signal handler only set a flag?
+   - The grace period is 30 s and a job can take 60 s. What are your options?
+   - What has to happen at the load balancer before the process stops accepting?
 
-```
-r = build({1, 2, 3, nullopt, 4})
-inorder(r) == {2, 4, 1, 3}
-info(r) == {height 3, size 4, sum 10}
-build({}) == nullptr and info(nullptr).size == 0
-edges {0,1},{0,2},{2,3},{2,4}: order[0] == 0, parent[3] == 2, size[0] == 5, size[2] == 3, size[1] == 1
-a 100,000-node chain: subtreeSizes(...)[0] == 100000, with no crash
-```
+Hint rungs are at the bottom of `scripting/README.md`. Open one at a time, and only after 20 minutes stuck.
 
-Answer aloud after it compiles:
-1. Why does T4 need `parent` (or a visited array), when a binary tree DFS doesn't?
-2. Why does walking `order` backwards give a valid bottom-up (post-order) pass?
-3. What would the 100,000-node chain do to a recursive DFS, and roughly why?
-4. In T3, why return a struct instead of updating globals?
-
-### (d1) Pattern map: the 10 problems
-
-Pattern and "why it's here" only. The **Socratic question** is for before you start; the **hint ladders** are sealed in K-d, opened one rung at a time after 25 minutes stuck.
-
-| # | Pattern | Why it's in this week | Socratic question (answer before coding) |
-| --- | --- | --- | --- |
-| 102 | BFS by levels | The baseline traversal everything else assumes; also the shape of "roll out in waves" | How do you know where one level ends without storing a depth on every node? |
-| 236 | Post-order: return a pointer up | The first "children report, parent decides" problem; 7 submits says the reporting rule isn't fixed yet | If a subtree contains exactly one of p and q, what should it report to its parent? |
-| 98 | DFS with inherited bounds (or in-order) | Passing state *down*, the mirror image of tree DP passing state *up* | Why isn't "each node is between its two children" enough? |
-| 124 | Post-order: return one thing, record another | The bridge to tree DP: what a node returns differs from what it counts | What can a node hand its parent, and what can it only count as a candidate answer? |
-| 1114 | Ordering threads with a condition variable / promise | Concurrency starter (week 8 builds on it); pairs with the blocking-queue spec in §d2 | How does the second thread learn that the first has finished, without spinning? |
-| 337 | Tree DP returning a pair | **Learn row:** the smallest "return a tuple" problem | For any subtree, which two numbers does its parent need? |
-| 968 | Tree DP with several states, greedy from the leaves | **Apply:** multi-state returns; proving the greedy is part of the answer | Is it ever better to put a camera on a leaf than on its parent? |
-| 834 | Rerooting (two passes) | **Learn row:** an answer for every root in O(n) instead of O(n²) | If you know the answer for root p, what changes when the root moves to its child u? |
-| 609 | Parsing + hash map grouping | **Practical row:** the real interview question is the follow-up about GB-sized files | What do you group by, and what's wrong with doing that for 10 GB files? |
-| 2581 | Tree DP / rerooting (per the plan) | **End-of-week check:** unseen, 45 min, alone. No Socratic question, no hints during the attempt | — |
-
-After each problem, answer the five pattern-notebook questions: the invariant, why the complexity holds, edge cases, the second-best approach, and what changes if one constraint changes.
-
-### (d2) C++ extras
+### (d2) Systems extras in C++ (optional, for infrastructure teams that write C++)
 
 #### Struct layout drill (Sunday, 20 min)
 
@@ -558,44 +486,26 @@ A copy of this skeleton is in `cheat_sheets/week03_containers.md`. Fill it with 
 
 ## (i) Review-due table (template)
 
-Every problem and every concept gets a self-mark: **Clean / Shaky / Failed**. Spacing counts from the day of the last redo: 1 → 3 → 7 → 14 → 30 → 60 days. **Clean** → next interval · **Shaky** → same stage in 2 days · **Failed** → back to 1 day. Dates below assume Clean every time. Tell me any other mark and I'll redo the row.
-
-### Problems
-
-| # | Problem | Day 0 | Mark | +1 | +3 | +7 | +14 | +30 | +60 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 337 | House Robber III | Mon Nov 2 | | Nov 3 | Nov 6 | Nov 13 | Nov 27 | Dec 27 | Feb 25 |
-| 968 | Binary Tree Cameras | Tue Nov 3 | | Nov 4 | Nov 7 | Nov 14 | Nov 28 | Dec 28 | Feb 26 |
-| 236 | LCA of a Binary Tree | Tue Nov 3 | | Nov 4 | Nov 7 | Nov 14 | Nov 28 | Dec 28 | Feb 26 |
-| 834 | Sum of Distances in Tree | Wed Nov 4 | | Nov 5 | Nov 8 | Nov 15 | Nov 29 | Dec 29 | Feb 27 |
-| 609 | Find Duplicate File in System | Wed Nov 4 | | Nov 5 | Nov 8 | Nov 15 | Nov 29 | Dec 29 | Feb 27 |
-| 124 | Binary Tree Max Path Sum | Thu Nov 5 | | Nov 6 | Nov 9 | Nov 16 | Nov 30 | Dec 30 | Feb 28 |
-| 102 | Level Order Traversal | Thu Nov 5 | | Nov 6 | Nov 9 | Nov 16 | Nov 30 | Dec 30 | Feb 28 |
-| 98 | Validate BST | Thu Nov 5 | | Nov 6 | Nov 9 | Nov 16 | Nov 30 | Dec 30 | Feb 28 |
-| 1114 | Print in Order | Thu Nov 5 | | Nov 6 | Nov 9 | Nov 16 | Nov 30 | Dec 30 | Feb 28 |
-| 2581 | (check) | Fri Nov 6 | | Nov 7 | Nov 10 | Nov 17 | Dec 1 | Dec 31 | Mar 1 |
-| 979 | Distribute Coins (mock) | Sat Nov 7 | | Nov 8 | Nov 11 | Nov 18 | Dec 2 | Jan 1 | Mar 2 |
-
-Each gap counts from the previous redo, so the dates are cumulative: Day 0, then +1, then +3 from that, and so on.
+Every item gets a self-mark: **Clean / Shaky / Failed**. Fill in the dates as you go. **Clean** → next interval · **Shaky** → same stage again in 2 days · **Failed** → back to +1 tomorrow.
 
 ### Concepts (cards, labs, drills, design)
 
 | Item | Day 0 | Mark | +1 | +3 | +7 | +14 | +30 | +60 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| §d0 template drill | Mon Nov 2 | | | | | | | |
-| Lab 1: shrink (redo from blank, no notes) | Tue Nov 3 | | | | | | | |
-| Lab 2: SIGTERM | Tue Nov 3 | | | | | | | |
-| Lab 3: non-root | Tue Nov 3 | | | | | | | |
-| T1 teach-back: caching order | Wed Nov 4 | | | | | | | |
-| T2 teach-back: exec vs shell | Wed Nov 4 | | | | | | | |
-| T3 teach-back: namespaces + cgroups | Wed Nov 4 | | | | | | | |
-| Drill 1: slow build | Wed Nov 4 | | | | | | | |
-| Drill 2: ignores SIGTERM | Fri Nov 6 | | | | | | | |
-| Design: deploy to VM fleet | Fri Nov 6 | | | | | | | |
-| Drill 3: broken Dockerfiles | Sat Nov 7 | | | | | | | |
-| Struct layout drill | Sun Nov 8 | | | | | | | |
-| Blocking queue | Sun Nov 8 | | | | | | | |
-| Flashcards 1–10 (Anki: 1, 3, 7, 21 days) | Mon Nov 2 | | | | | | | |
+| §d1 scripting exercise | Thu | | | | | | | |
+| Lab 1: shrink (redo from blank, no notes) | Tue | | | | | | | |
+| Lab 2: SIGTERM | Tue | | | | | | | |
+| Lab 3: non-root | Tue | | | | | | | |
+| T1 teach-back: caching order | Wed | | | | | | | |
+| T2 teach-back: exec vs shell | Wed | | | | | | | |
+| T3 teach-back: namespaces + cgroups | Wed | | | | | | | |
+| Drill 1: slow build | Wed | | | | | | | |
+| Drill 2: ignores SIGTERM | Fri | | | | | | | |
+| Design: deploy to VM fleet | Fri | | | | | | | |
+| Drill 3: broken Dockerfiles | Sat | | | | | | | |
+| Struct layout drill | Sun | | | | | | | |
+| Blocking queue | Sun | | | | | | | |
+| Flashcards 1–10 (Anki: 1, 3, 7, 21 days) | Mon | | | | | | | |
 
 ---
 
@@ -606,7 +516,7 @@ Each gap counts from the previous redo, so the dates are cumulative: Day 0, then
 | Time | Block | Mix |
 | --- | --- | --- |
 | 0–5 | Intro: your 90-second intro + 2 rapid recall questions | Weeks 1–2 |
-| 5–40 | Coding: one unseen tree problem, C++, talked through | Week 3 |
+| 5–40 | Scripting: one small operations script you haven't seen, talked through and run | Week 3 |
 | 40–55 | Troubleshooting: one scenario, six-step routine | Week 3 + Week 2 |
 | 55–70 | Mini design: a fleet rollout under time pressure | Week 3 + Week 1 story |
 | 70–75 | Your questions for me | — |
@@ -815,122 +725,6 @@ Open a rung only after you're stuck. No finished Dockerfiles here, by design.
 
 ---
 
-## K-d0. Template drill (compiled and run on your Mac: all asserts pass)
-
-```cpp
-#include <cassert>
-#include <optional>
-#include <queue>
-#include <stack>
-#include <vector>
-#include <algorithm>
-using namespace std;
-struct TreeNode { int val; TreeNode *left = nullptr, *right = nullptr; explicit TreeNode(int v) : val(v) {} };
-
-// T1: level-order with nulls -> tree (LeetCode's input format)
-TreeNode* build(const vector<optional<int>>& lv) {
-    if (lv.empty() || !lv[0]) return nullptr;
-    TreeNode* root = new TreeNode(*lv[0]);
-    queue<TreeNode*> q; q.push(root);
-    for (size_t i = 1; i < lv.size(); ) {
-        TreeNode* cur = q.front(); q.pop();
-        if (i < lv.size() && lv[i]) { cur->left = new TreeNode(*lv[i]); q.push(cur->left); } ++i;
-        if (i < lv.size() && lv[i]) { cur->right = new TreeNode(*lv[i]); q.push(cur->right); } ++i;
-    }
-    return root;
-}
-// T2: iterative inorder
-vector<int> inorder(TreeNode* root) {
-    vector<int> out; stack<TreeNode*> st; TreeNode* cur = root;
-    while (cur || !st.empty()) {
-        while (cur) { st.push(cur); cur = cur->left; }
-        cur = st.top(); st.pop();
-        out.push_back(cur->val);
-        cur = cur->right;
-    }
-    return out;
-}
-// T3: post-order DFS that RETURNS a struct
-struct Info { int height; int size; long long sum; };
-Info info(TreeNode* n) {
-    if (!n) return {0, 0, 0};
-    Info l = info(n->left), r = info(n->right);
-    return {1 + max(l.height, r.height), 1 + l.size + r.size, n->val + l.sum + r.sum};
-}
-// T4: edges -> parent + preorder order, iteratively; then subtree sizes bottom-up
-void rootAt0(int n, const vector<vector<int>>& edges, vector<int>& parent, vector<int>& order) {
-    vector<vector<int>> adj(n);
-    for (auto& e : edges) { adj[e[0]].push_back(e[1]); adj[e[1]].push_back(e[0]); }
-    parent.assign(n, -1); order.clear(); order.reserve(n);
-    vector<int> stk{0};
-    while (!stk.empty()) {
-        int u = stk.back(); stk.pop_back();
-        order.push_back(u);
-        for (int v : adj[u]) if (v != parent[u]) { parent[v] = u; stk.push_back(v); }
-    }
-}
-vector<int> subtreeSizes(int n, const vector<int>& parent, const vector<int>& order) {
-    vector<int> sz(n, 1);
-    for (int i = n - 1; i > 0; --i) sz[parent[order[i]]] += sz[order[i]];
-    return sz;
-}
-```
-
-Spoken answers: (1) An undirected edge list has no direction, so without `parent` you walk back up the edge you came from, forever. (2) In a preorder `order`, every parent appears before its children, so walking it backwards visits children first. (3) A recursion 100,000 frames deep can overflow the default 8 MB main-thread stack (smaller on secondary threads) → segfault. (4) A returned struct makes each subtree's answer local and composable, with no reset bugs between test cases.
-
----
-
-## K-d. Hint ladders (one rung at a time, only after 25 minutes stuck)
-
-**102 Level order**
-1. Direction: breadth-first with a queue.
-2. Key insight: at the start of each level, the queue holds exactly that level, so take its size *before* the loop.
-3. Skeleton: while the queue isn't empty, read its size k, pop k nodes into this level's list while pushing their children, then append the list.
-
-**236 LCA**
-1. Direction: post-order; each call returns a node pointer, or null.
-2. Key insight: if the current node is p or q, return it. If both sides return non-null, the current node is the answer. Otherwise pass up whichever side is non-null.
-3. Skeleton: base case null/p/q → return it; recurse left and right; both non-null → return the current node; else return the non-null one.
-
-**98 Validate BST**
-1. Direction: carry an allowed (low, high) range down the tree, or do an in-order walk.
-2. Key insight: a node must satisfy *every* ancestor's bound, not just its parent's. Values can be `INT_MIN`/`INT_MAX`, so use `long long` bounds or nullable pointers.
-3. Skeleton: check(node, lo, hi): null → true; value outside (lo, hi) → false; recurse left with (lo, value) and right with (value, hi). Or: in-order, values strictly increasing, comparing with a "previous" node.
-
-**124 Max path sum**
-1. Direction: post-order, with one global best.
-2. Key insight: a node returns its value plus **at most one** branch, dropping negative branches (max with 0). The candidate answer at the node uses **both** branches.
-3. Skeleton: gain(node) = value + max(0, left gain, right gain) with only one side added; update best with value + max(0, left) + max(0, right); initialise best to the smallest possible value (all-negative trees).
-
-**1114 Print in order**
-1. Direction: shared state plus a synchronisation primitive; no sleeping or spinning.
-2. Key insight: one counter ("which step is allowed now") behind a mutex, with a condition variable whose `wait` uses a predicate. Or: two one-shot signals (`std::promise<void>` / `std::future<void>`).
-3. Skeleton: `second` waits until step ≥ 2, prints, sets step = 3, notifies all; `first` prints, sets step = 2, notifies all; `third` waits until step ≥ 3.
-
-**337 House Robber III (Learn)**
-1. Direction: tree DP. Each call returns two numbers.
-2. Key insight: rob(node) = value + skip(left) + skip(right); skip(node) = best(left) + best(right), where best is the max of a child's two numbers.
-3. Skeleton: post-order returns the pair; null → (0, 0); the answer is the max of the root's pair.
-
-**968 Cameras**
-1. Direction: post-order greedy. Each node reports one of three states.
-2. Key insight: never put a camera on a leaf; put it on the leaf's parent, which covers more. States: "not covered", "covered, no camera", "has camera". A null child counts as covered.
-3. Skeleton: if any child is not covered → place a camera here; else if any child has a camera → covered; else → not covered (the parent will handle it). After the root, add one camera if the root is still not covered.
-
-**834 Sum of distances (Learn)**
-1. Direction: two passes over the tree, one bottom-up and one top-down (rerooting).
-2. Key insight: moving the root from p to a child u brings the `count[u]` nodes in u's subtree one step closer and pushes the other `n − count[u]` one step farther.
-3. Skeleton: pass 1 (post-order from node 0): subtree counts, and the answer for node 0. Pass 2 (pre-order): each child's answer from its parent's using the rule above. Iterative traversal (your §d0 T4) because n reaches 3·10⁴ and the tree can be a chain.
-
-**609 Duplicate files**
-1. Direction: parse each line, then hash map from content to list of full paths.
-2. Key insight: each line is `dir name(content) name(content)…`: split on spaces, the first token is the directory, then split each file token at `(`. Keep only groups with 2+ paths.
-3. Skeleton, plus the follow-up they really ask: for real files, group by **size** first, then by a hash of the first 4 KB, then a full hash, then a byte-by-byte comparison (hash collisions). Stream through files, never load them. Discuss symlinks, permissions, and files changing mid-scan.
-
-**2581 (check):** no hints during the 45 minutes. If you fail it, the ladder for the redo opens after your attempt is marked: ask me for it then.
-
----
-
 ## K-d2. Struct layout answers (verified with Apple clang 17 on arm64; x86-64 Linux gives the same numbers for these types)
 
 | Struct | sizeof | alignof | Why |
@@ -1116,7 +910,7 @@ With `ENTRYPOINT ["/entrypoint.sh"]` and `CMD ["python", "app.py"]`.
 ## K-j. Mock interviewer sheet (for Claude on Saturday; don't read)
 
 - **0–5:** "Give me your 90-second intro." Then: "What does load average count?" (W1) and "Which side holds TIME_WAIT, and why does it exist?" (W2).
-- **5–40, coding:** LC 979, Distribute Coins in Binary Tree (first try; Week 3 Apply row). Probe: restate, small example, complexity before code, two edge cases. Follow-ups: "The tree is 100,000 deep and skewed. What happens?" and "This is rebalancing load across a tree of nodes. What does an edge's value mean?"
+- **5–40, scripting:** "`docker inspect` output for every container on a host is on stdin as a JSON array. Print the containers that run as root, have no memory limit, or use a `:latest` tag, one line each with the reasons. Exit 1 if there are any." Probe: missing or empty fields (`Config.User` is `""` for root, `HostConfig.Memory` is `0` for unlimited), an image with no tag at all, an image pinned by digest, a registry with a port in its name (`host:5000/app`). Follow-ups: "How do you run this on 400 hosts?" and "How do you stop new offenders instead of finding old ones?"
 - **40–55, troubleshooting:** "We moved the service into a container on 3 VMs. `docker ps` shows `0.0.0.0:8080->8080/tcp`. From another VM, `curl http://vm1:8080/healthz` fails instantly: `curl: (7) Failed to connect … Connection refused`. Inside the container, a request to `localhost:8080` works." Facts if asked: `docker exec c cat /proc/net/tcp` shows the listener at `0100007F:1F90` (127.0.0.1:8080); the app's default bind address is 127.0.0.1; no firewall changes. Expected: RST = nothing listening on the address the traffic reaches (W2); the app is bound to the container's loopback, and the published port DNATs to the container's eth0 address (W3 network namespace); fix = bind 0.0.0.0; prevent = health checks from outside the namespace. Escalation if time: "Fixed. Now under load it exits 137 every ~20 minutes" → `OOMKilled`, cgroup memory limit.
 - **55–70, mini design:** "A critical OpenSSL CVE hits this service's base image. Get a rebuilt image onto all 400 VMs within 24 hours without dropping requests." Listen for: scope via SBOM/scan, rebuild with `--pull` and pin the new digest, waves with health gates, drain-before-stop, verifying with a scan after the rollout, stragglers and exceptions, reporting % done. Link to the 400-VM reboot story.
 - Score each area 1–4 with timestamps; every stall → an error-log row + one drill.

@@ -1,8 +1,8 @@
 # WEEK PACK — Week 5: CI/CD and infrastructure as code
 
-Infra layer: pipelines, caching, hermetic builds, promotion and rollback, Terraform state and locking, drift, Ansible idempotency, release engineering · Code: BFS/DFS, Kahn's topological sort, union-find, then bridges, two-level topological sort and two-class DSU · Design: CI/CD system with canary and rollback · Story: replacing Jenkins with the Airflow platform
+Infra layer: pipelines, caching, hermetic builds, promotion and rollback, Terraform state and locking, drift, Ansible idempotency, release engineering · Script: batched rollout with a health gate · Design: CI/CD system with canary and rollback · Story: replacing Jenkins with the Airflow platform
 
-**Rule for this file:** do every section cold first. Every answer, note, reference and interviewer sheet is in the **ANSWER KEY** at the bottom. Don't scroll down until you've attempted the section. There is no LeetCode code anywhere in this file. Problems go through the hint ladder one rung at a time, in session. The template reference in K1 is generic, and you open it only if your drill fails (see §1).
+**Rule for this file:** do every section cold first. Every answer, note, hint and reference is in the **ANSWER KEY** at the bottom. Don't scroll down until you've attempted the section.
 
 Lab starter files: `week_packs/week05_lab/` (lab1_pipeline, lab2_terraform, lab3_ansible). Labs 2 and 3 were run end to end on this Mac on Nov 6 (Terraform 1.17.1, ansible-core 2.22.0), and their expected output in K3 is what I actually saw. The cache and test stages of Lab 1 were run too. Its Kubernetes stages were **not** run, because Docker isn't installed here yet, so that part of K3 is expected output, not observed.
 
@@ -10,82 +10,17 @@ Lab starter files: `week_packs/week05_lab/` (lab1_pipeline, lab2_terraform, lab3
 
 ## 0. This week's plan
 
-### 0a. Dates and tools
+Reviews first every morning, then the day's row. Days are a sequence, not calendar dates, so you can start this pack on any day.
 
-- **Week 5 runs Mon Nov 16 – Sun Nov 22.** The Week 4 pack moved Week 4 to Nov 9–15, and this follows it. If you're on a different week, tell me and I'll shift every date.
-- **Knock-on:** Gate 2 (suggested Sat Nov 28 in the Week 4 pack) now falls in Thanksgiving week, which is Week 6. The plan's "lighter week" rule moves from Week 7 to Week 6.
-- **Tools:** none of `docker`, `kind`, `kubectl`, `terraform` or `ansible` is installed on this Mac. Step 0 of the lab (§3) installs them Monday night. If you never did Week 4's Step 0, it's included.
-
-### 0b. Reviews pulled from Weeks 1–4 (do these before anything new)
-
-**Where the dates come from:** the review tables in the Week 2, 3 and 4 packs, assuming **every redo was Clean on its planned day**. No redo result has been logged since Oct 19: the tracker's review queue is blank, and Weeks 3–4 haven't happened yet. One Shaky or Failed mark moves a row, so **send me your marks before Mon Nov 16** and I'll recount.
-
-| Day | Due from Weeks 1–4 (problems, ≤ 25 min each) | Count | Cap |
-| --- | --- | --- | --- |
-| **Mon Nov 16** | W4 R2: **56\***, **215\***, 253 · W3 R3: **124\***, 102, 98, 1114 · W2 R4: **71\***, 1438 | **9** | **Over 5: no new problem** |
-| Tue Nov 17 | W2 R4: 2398 · W3 R3: 2581 · W4 R2: 1882 | 3 | ok |
-| Wed Nov 18 | W2 R4: 410 · W3 R3: 979 (W3 mock) · W4 R2: W4 mock problem | 3 | ok |
-| Thu Nov 19 | W2 R4: **146\***, **20\***, 739 | 3 | ok |
-| Fri Nov 20 | W4 R3: 1834 (+ W4-T1/T2 if that drill failed) | 1 | ok |
-| Sat Nov 21 | W4 R3: 630, 295 | 2 | ok |
-| Sun Nov 22 | W4 R3: 220, 355 | 2 | ok |
-
-\* shaky by history (5+ submits, or old and slow): do these first in their morning.
-
-- **Week 1:** nothing falls in Week 5. Its R4s are Nov 12–14 and its R5s are Dec 12–14. The 2444 result is still unknown.
-- **Error log F1–F8:** all three reps ended Nov 1. Nothing is due.
-- **If you can't finish Monday's 9:** carry at most **2** to Tuesday, and make them the W2 R4s (1438, 71). A late R4 is harmless, because a longer gap is a harder test. Tuesday then sits at 5 and its new problems still run. If the W5 template drill fails too, carry only 1.
-- **If the Week 1–2 redos never happened:** every one of them is at Review 1 today. Missed reviews don't stack, so each gets one redo, and that redo counts as Review 1. Feed them in at most 5 a morning. New Week 5 problems wait until a morning shows 5 or fewer. Tell me and I'll rebuild §0d.
-
-**Concept reviews from Week 4 (2–5 min each, recall warm-up slot, don't count toward the cap):**
-- Mon: Labs 3–4 predictions, fleet-upgrade story
-- Tue: Drill 2 (OOM), multi-tenant design redraw
-- Wed: Week 4 cards, Drill 3 (stuck rollout)
-- Sat: Labs 1–2 predictions
-- Sun: T1–T3 teach-backs, Drill 1 (CrashLoopBackOff)
-
-### 0c. This week's problems
-
-| # | Problem | Diff | Role | Your history (LeetCode, Oct 6) | How it's run |
-| --- | --- | --- | --- | --- | --- |
-| 200 | Number of Islands | M | Core | Apr 2026, **5 submits (shaky)** | Cold redo, ≤ 25 min, first in its day |
-| 210 | Course Schedule II | M | Core | Sep 2026, **5 submits (shaky)** | Cold redo, ≤ 25 min, first in its day |
-| 684 | Redundant Connection | M | Core | Sep 2026, 3 submits | Cold redo, ≤ 25 min |
-| 127 | Word Ladder | H | Core | May 2026, **10 submits (shaky)** | Cold redo **inside Saturday's mock**, 35 min, timed and recorded |
-| 1192 | Critical Connections in a Network | H | Required · **Learn** | New | Learn row: 40 min alone, 50 total |
-| 1203 | Sort Items by Groups Respecting Dependencies | H | Required · **Learn** | New | Learn row: 40 min alone, 50 total |
-| 1579 | Remove Max Number of Edges to Keep Graph Fully Traversable | H | Required · Apply | New | First try, 50 min |
-| 2349 | Design a Number Container System | M | Required · practical | New | **Moves to Week 6** (cap math below) |
-| 2360 | (Friday check: don't open it before Friday) | H | Check | New | 45 min, alone, no hints, Friday |
-
-**Why 2349 slides to Week 6:** each first try adds a review the next day and another three days after that. With Week 1–4 reviews filling the mornings, the week has room for only 6 first tries besides the check and the mock, and still keeps every morning through Mon Nov 23 at 5 or fewer. The plan's order is core first, then required, so the last required row, 2349, slides. I'll place it when I build Week 6.
-
-**After-required rows (Week 6 extras, not this week):** 2392 and 685 are new. 2050, 1857, 310 and 815 are old solves from Sep 2026, so each gets a cold redo. None fits under this week's cap.
-
-⚠ **The coding page's Week 5 template ("Tarjan bridges") is a worked solution to 1192.** Don't open it before your 1192 first try, or the try counts as "Needed the solution". The **Graphs for the NVIDIA Loop** page has traversal, topo-sort and DSU material: keep it closed until 200, 210 and 684 are redone.
-
-### 0d. Day by day
-
-| Day | Reviews first | Infra / apply | Code (new) | Other |
-| --- | --- | --- | --- | --- |
-| **Mon Nov 16** | **9** (§0b), shaky first | §A warm-up cold (10) → §2 questions cold → read → K2 (45) | §1 template drill (15). **No new problem: 9 due** | §3 Step 0 install (30) |
-| **Tue Nov 17** | 3 (+ ≤ 2 carried) | §3 **Lab 1**: pipeline, cache, canary (70) | **200\*** cold redo → **1192** (Learn) | Recall warm-up (10) |
-| **Wed Nov 18** | 3 + 200, 1192 (R1) = **5** | §5 teach-backs T1–T4, recorded (25) · §6 **Drill 1** (30) | **210\*** cold redo → **1203** (Learn) | — |
-| **Thu Nov 19** | 3 + 210, 1203 (R1) = **5** | §3 **Lab 2** Terraform (40) + **Lab 3** Ansible (20) · cheat sheet from memory (30) · §8 story (20) | **684** cold redo → **1579** | — |
-| **Fri Nov 20** | 1 + 684, 1579 (R1) = 3 | §7 design: **your drawing first** (40) · §6 **Drill 2** (30) | **2360** check, 45 min, alone | — |
-| **Sat Nov 21** | 2 + 200, 1192 (R2) + 2360 (R1) = **5** | §9 **75-min full-loop mock** (coding = **127**) · design redrawn from memory (90) · §6 **Drill 3** timed 20 min · debrief (45) | 127 (in the mock) | — |
-| **Sun Nov 22** | 2 + 210, 1203 (R2) + 127 (R1) = **5** | Cheat sheet rewritten from blank (30) · job pipeline (45) · plan Week 6 (15) | **None.** A first try today would put Mon Nov 23 at 6 | Spare: retake the template drill if it failed |
-
-**Mon Nov 23 check:** 684, 1579 (R2) + 215, 56, 253 (W4 R3) = 5. That's at the cap, so Week 6 can open with its Learn row.
-
-**Hours:** about 22–25 this week if every review takes 20 minutes, against the plan's 15. Reviews alone are 35 redos. Aim for 10–15 minutes on any R3+ redo of a problem you know. If time runs short, cut in this order: Lab 3 → Drill 3 → design redraw shortened to 45 min → Thursday story practice (move it to Sunday). **Never cut:** reviews, the Learn rows, the check, the mock, Labs 1–2.
-
-### 0e. Session rules (same as Weeks 2–4)
-
-- Say **"start 1192"** (or any number) and I log the start time. 60-second approach aloud, brute force first, complexity before code ("Real Engineers Always Build Code Tests Often").
-- Hints: one rung per request (pattern → data structure → key insight → skeleton), only after 25 min stuck. A Learn row gets the full 40 minutes first. No hints in the Friday check. Ask for a solution and you get the next rung.
-- I compile your file with `clang++ -std=c++17 -Wall -Wextra` and show compile errors. I never fix or rewrite your code.
-- Marks: first tries **Solved alone / Needed the solution**. Redos **Clean** (first submit, < 25 min, no hint) / **Shaky** (slow, 2+ submits, or one hint) / **Failed**. R2 adds a twist: change one constraint and say what breaks. R3 is recorded with two edge cases traced.
+| Day | Do |
+| --- | --- |
+| **Mon** | §A warm-up cold (10) · §2 questions cold, then read, then K2 (45) · §3 Step 0 install (30) |
+| **Tue** | §3 Lab 1: pipeline, cache, canary (70) |
+| **Wed** | §5 teach-backs T1–T4, recorded (25) · §6 Drill 1 (30) |
+| **Thu** | §3 Lab 2 Terraform (40) and Lab 3 Ansible (20) · cheat sheet from memory (30) · §8 story (20) |
+| **Fri** | §1 scripting exercise (35) · §7 design, your drawing first (40) · §6 Drill 2 (30) |
+| **Sat** | §9 75-minute full-loop mock · design redrawn from memory (45) · §6 Drill 3, timed 20 min · debrief (45) |
+| **Sun** | Cheat sheet rewritten from blank (30) |
 
 ---
 
@@ -106,70 +41,20 @@ Lab starter files: `week_packs/week05_lab/` (lab1_pipeline, lab2_terraform, lab3
 
 ---
 
-## 1. C++ template drill (Monday, blank file, 15 min, compiled)
+## 1. Practical scripting: batched rollout with a health gate
 
-**Templates:** W5-T1 multi-source BFS · W5-T2 iterative DFS components · W5-T3 Kahn's topological sort with layers · W5-T4 union-find.
+**Exercise:** `scripting/ex05_rollout.py` · tests: `scripting/tests/test_ex05.py` · 35 minutes, standard library only.
 
-**Format:**
-1. Timer on, blank `w5_templates.cpp`. No notes, no autocomplete. Write the headers yourself (no `<bits/stdc++.h>` on Apple clang).
-2. Write the four templates and a `main()` with `assert`s that prove every behaviour below. You write the asserts.
-3. Say "compile" and I run `clang++ -std=c++17 -Wall -Wextra w5_templates.cpp && ./a.out`.
+**Why it's in this week:** Canary, then waves, then stop when too much breaks. It is the 400-VM reboot story and the CI/CD design, as code.
 
-| # | Signature (yours to match) | Behaviour your asserts must prove |
-| --- | --- | --- |
-| T1 | `vector<int> bfsDist(const vector<vector<int>>& adj, const vector<int>& sources)` | Fewest edges from the **nearest** source, `-1` if unreachable. A duplicated source doesn't break it |
-| T2 | `pair<vector<int>,int> components(const vector<vector<int>>& adj)` | Component id per node, plus the count. **No recursion.** |
-| T3 | `pair<vector<int>,int> kahn(int n, const vector<pair<int,int>>& edges)` | A valid order and the number of **layers** (groups that could run in parallel). Empty order on any cycle, self-loops included |
-| T4 | `struct DSU { int find(int); bool unite(int,int); int size(int); int comps; }` | `unite` returns `false` when the two are already connected. Path compression and union by size |
+1. Say the approach and the failure cases aloud before typing (3 min).
+2. Fill in the stub, then run `python3 -m unittest tests.test_ex05 -v` from `scripting/`.
+3. Answer aloud:
+   - Why check health after every batch rather than at the end?
+   - What should happen to hosts that were already updated when the rollout aborts?
+   - How do you resume a rollout that died halfway without redoing finished hosts?
 
-**Test data (build these in `main`):**
-```
-G   (undirected, n = 7): 0-1, 1-2, 2-3, 4-5        (6 is alone)
-bfsDist(G, {0})    == {0,1,2,3,-1,-1,-1}
-bfsDist(G, {0,3})  == {0,1,1,0,-1,-1,-1}
-bfsDist(G, {6})    == {-1,-1,-1,-1,-1,-1,0}
-bfsDist(G, {0,0})  == {0,1,2,3,-1,-1,-1}
-components(G).count == 3; 0 and 3 share an id; 4 and 5 share an id; 0, 4, 6 all differ
-
-CHAIN (undirected path 0-1-...-199999): components count == 1; bfsDist(CHAIN,{0})[199999] == 199999
-
-D   (directed, n = 6): 0->1, 0->2, 1->3, 2->3, 3->4  (5 has no edges)
-kahn(6, D): every edge u->v has u before v; all 6 nodes present; layers == 4
-kahn(4, {0->1, 1->2, 2->0}).order is empty      (node 3 is free, still empty)
-kahn(2, {0->0}).order is empty                  (self-loop)
-kahn(1, {}) == ({0}, 1)
-kahn(3, {0->1, 0->1}): valid order, layers == 2 (duplicate edge)
-
-DSU(5): unite(0,1) && unite(1,2); !unite(0,2); comps == 3; size(2) == 3; size(4) == 1; find(3) != find(0)
-        unite(3,4) → comps == 2
-DSU(200000): unite(i, i+1) for all i → comps == 1; find(0) == find(199999); size(7) == 200000
-```
-
-**Then answer aloud:**
-1. T1: why mark a node visited when you **push** it, not when you pop it? What breaks the other way?
-2. T2: why must T2 avoid recursion for CHAIN? What actually happens on this Mac if it recurses?
-3. T3: how does Kahn's detect a cycle? What's left in the graph when it stops early?
-4. T3: what do "layers" mean for a CI pipeline's job graph?
-5. T4: the cost per operation with both optimizations, and with only one of them?
-6. Can union-find detect a cycle in a **directed** graph? Why not?
-7. When would you pick union-find over BFS to answer "are a and b connected?"
-
-**Pass** = under 15:00, zero warnings, every assert passes, no lookups. **Fail** = any of those missed, and the template goes on the review schedule like a problem (row in §9b). **If you pass, don't open K1 this week.** If you fail, read K1 once Monday, close it, and retype from blank Tuesday. That retype is its Review 1.
-
-### 1b. The problems: one question to answer before you code
-
-No pattern names here. They're rung 1 of the hint ladder.
-
-| # | Say this before any code | Mark |
-| --- | --- | --- |
-| 200 | What do you do to a land cell the moment you first see it, and why then rather than later? | |
-| 210 | At the end, how do you know whether an order exists at all? | |
-| 684 | Which single fact about an edge's two endpoints, checked **before** adding the edge, proves it's redundant? | |
-| 127 | What's a node, what's an edge, and what does the obvious way to find neighbours cost for 5,000 words of length 10? | |
-| 1192 | What would you need to know about everything below v in a DFS to prove that (u, v) is the only link to it? | |
-| 1203 | Groups must stay contiguous. What does a dependency between two items in **different** groups say about the groups? | |
-| 1579 | Which edges should you add first, and why can that order never make the answer worse? | |
-| 2360 | **Sealed until Friday** | |
+Hint rungs are at the bottom of `scripting/README.md`. Open one at a time, and only after 20 minutes stuck.
 
 ---
 
@@ -419,8 +304,8 @@ Prediction (the `changed=` count on each of the three runs, and the file's conte
 6. **Command:** A crashed CI job left a stale Terraform lock. Your steps, in order, with the command.
 7. **Command:** A resource exists in the cloud but not in Terraform state. Bring it under management.
 8. **Command:** Prove an Ansible playbook is idempotent, and name the trap in `--check`.
-9. **Template:** Kahn's topological sort skeleton, with cycle detection.
-10. **Template:** Union-find `find` with path compression and `unite` by size.
+9. **Explain:** GitOps pull vs CI push deploys: what changes about credentials, drift and rollback?
+10. **Explain:** How do you split Terraform state, and what goes wrong with one big state file?
 
 ---
 
@@ -569,7 +454,7 @@ About 70% Week 5 and 30% Weeks 1–4. I'm the interviewer and run it from the se
 | Time | Block | Content |
 | --- | --- | --- |
 | 0–5 | Intro | Your 90-second introduction |
-| 5–40 | Coding | **127 Word Ladder**, cold, 35 min. 60-second approach, brute force first, your own tests. It counts as 127's first redo |
+| 5–40 | Scripting | One small operations script you haven't seen. State the approach in 60 seconds, then write and run it |
 | 40–55 | Design | A 15-minute Week 5 design question (sealed) |
 | 55–70 | Troubleshooting | One scenario mixing CI/CD with Weeks 1–4 (sealed) |
 | 70–75 | Your questions | Two questions you'd ask a real interviewer |
@@ -592,37 +477,21 @@ About 70% Week 5 and 30% Weeks 1–4. I'm the interviewer and run it from the se
 
 ### 9b. Review-due table
 
-These dates assume every redo is Clean. Shaky → the same stage again in 2 days. Failed → back to Review 1 tomorrow. Rewrite the row when that happens.
+Fill in the dates as you go. **Clean** → next interval · **Shaky** → same stage again in 2 days · **Failed** → back to +1 tomorrow.
 
-**Problems**
-
-| # | First try | Mark | R1 (+1) | Mark | R2 (+3) | Mark | R3 (+7) | Mark | R4 (+14) | Mark | R5 (+30) | R6 (+60) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 200\* | Tue Nov 17 | | Wed Nov 18 | | Sat Nov 21 | | Sat Nov 28 | | Sat Dec 12 | | Mon Jan 11 | Fri Mar 12 |
-| 1192 | Tue Nov 17 | | Wed Nov 18 | | Sat Nov 21 | | Sat Nov 28 | | Sat Dec 12 | | Mon Jan 11 | Fri Mar 12 |
-| 210\* | Wed Nov 18 | | Thu Nov 19 | | Sun Nov 22 | | Sun Nov 29 | | Sun Dec 13 | | Tue Jan 12 | Sat Mar 13 |
-| 1203 | Wed Nov 18 | | Thu Nov 19 | | Sun Nov 22 | | Sun Nov 29 | | Sun Dec 13 | | Tue Jan 12 | Sat Mar 13 |
-| 684 | Thu Nov 19 | | Fri Nov 20 | | Mon Nov 23 | | Mon Nov 30 | | Mon Dec 14 | | Wed Jan 13 | Sun Mar 14 |
-| 1579 | Thu Nov 19 | | Fri Nov 20 | | Mon Nov 23 | | Mon Nov 30 | | Mon Dec 14 | | Wed Jan 13 | Sun Mar 14 |
-| 2360 | Fri Nov 20 | | Sat Nov 21 | | Tue Nov 24 | | Tue Dec 1 | | Tue Dec 15 | | Thu Jan 14 | Mon Mar 15 |
-| 127\* (mock) | Sat Nov 21 | | Sun Nov 22 | | Wed Nov 25 | | Wed Dec 2 | | Wed Dec 16 | | Fri Jan 15 | Tue Mar 16 |
-| W5-T1–T4 (only if failed) | Mon Nov 16 | | Tue Nov 17 | | Fri Nov 20 | | Fri Nov 27 | | | | | |
-
-\* For a cold redo of an old solve, "First try" is the first redo: mark it Clean / Shaky / Failed.
-
-**Concepts** (2–5 min each in the warm-up slot; not counted toward the cap). Clean = a card answered word-perfect in under 30 s, a teach-back with ≤ 5 stumbles, a drill scoring ≥ 3, a lab whose predictions you rebuild from memory, the design hitting every K7 line.
+**Concepts** (2–5 min each in the warm-up slot). Clean = a card answered word-perfect in under 30 s, a teach-back with ≤ 5 stumbles, a drill scoring ≥ 3, a lab whose predictions you rebuild from memory, the design hitting every K7 line.
 
 | Item | First | Mark | +1 | Mark | +3 | Mark | +7 | Mark | +14 | +30 | +60 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Lab 1 pipeline | Tue Nov 17 | | Wed Nov 18 | | Sat Nov 21 | | Sat Nov 28 | | Sat Dec 12 | Mon Jan 11 | Fri Mar 12 |
-| Labs 2–3 Terraform, Ansible | Thu Nov 19 | | Fri Nov 20 | | Mon Nov 23 | | Mon Nov 30 | | Mon Dec 14 | Wed Jan 13 | Sun Mar 14 |
-| T1–T4 teach-backs | Wed Nov 18 | | Thu Nov 19 | | Sun Nov 22 | | Sun Nov 29 | | Sun Dec 13 | Tue Jan 12 | Sat Mar 13 |
-| Drill 1 main-only failure | Wed Nov 18 | | Thu Nov 19 | | Sun Nov 22 | | Sun Nov 29 | | Sun Dec 13 | Tue Jan 12 | Sat Mar 13 |
-| Story: Jenkins → Airflow | Thu Nov 19 | | Fri Nov 20 | | Mon Nov 23 | | Mon Nov 30 | | Mon Dec 14 | Wed Jan 13 | Sun Mar 14 |
-| Design: CI/CD canary | Fri Nov 20 | | Sat Nov 21 (redraw) | | Tue Nov 24 | | Tue Dec 1 | | Tue Dec 15 | Thu Jan 14 | Mon Mar 15 |
-| Drill 2 lock and drift | Fri Nov 20 | | Sat Nov 21 | | Tue Nov 24 | | Tue Dec 1 | | Tue Dec 15 | Thu Jan 14 | Mon Mar 15 |
-| Drill 3 stalled rollout | Sat Nov 21 | | Sun Nov 22 | | Wed Nov 25 | | Wed Dec 2 | | Wed Dec 16 | Fri Jan 15 | Tue Mar 16 |
-| Cards 1–10 (Anki: 1, 3, 7, 21 days) | Sat Nov 21 | | | | | | | | | | |
+| Lab 1 pipeline | Tue | | | | | | | | | | |
+| Labs 2–3 Terraform, Ansible | Thu | | | | | | | | | | |
+| T1–T4 teach-backs | Wed | | | | | | | | | | |
+| Drill 1 main-only failure | Wed | | | | | | | | | | |
+| Story: Jenkins → Airflow | Thu | | | | | | | | | | |
+| Design: CI/CD canary | Fri | | (redraw) | | | | | | | | |
+| Drill 2 lock and drift | Fri | | | | | | | | | | |
+| Drill 3 stalled rollout | Sat | | | | | | | | | | |
+| Cards 1–10 (Anki: 1, 3, 7, 21 days) | Sat | | | | | | | | | | |
 
 ### 9c. Cheat sheet
 
@@ -649,106 +518,6 @@ Don't read a section here until you've attempted its matching section above.
 8. New pods never become Ready (a failing readiness probe, CrashLoopBackOff, an image pull error) or can't be scheduled (quota, insufficient resources). First command: `kubectl describe deploy <name>`, then look at the new ReplicaSet's pods (`kubectl get rs`; `kubectl describe pod`).
 9. Docker caches layer by layer, and a layer's cache key includes the files it copies. Copying only the requirements file first means the slow `pip install` layer stays cached until the dependencies change. `COPY . .` first busts it on every code edit.
 10. The child keeps running, reparented to init (or a subreaper). A `terraform apply` killed with `-9` leaves its provisioner children running, never writes the final state, and leaves real resources half-changed. You'll see an orphaned `sleep 60` in L2d.
-
----
-
-## K1. Template drill reference (open only if your drill failed)
-
-Compiled and run on this Mac with `clang++ -std=c++17 -Wall -Wextra`: zero warnings, every assert in §1 passes.
-
-```cpp
-#include <cassert>
-#include <numeric>
-#include <queue>
-#include <utility>
-#include <vector>
-using namespace std;
-using Graph = vector<vector<int>>;
-
-// T1. Multi-source BFS: fewest edges from the nearest source. -1 = unreachable.
-vector<int> bfsDist(const Graph& adj, const vector<int>& sources) {
-    vector<int> dist(adj.size(), -1);
-    queue<int> q;
-    for (int s : sources)
-        if (dist[s] == -1) { dist[s] = 0; q.push(s); }   // mark on push: each node enters once
-    while (!q.empty()) {
-        int u = q.front(); q.pop();
-        for (int v : adj[u])
-            if (dist[v] == -1) { dist[v] = dist[u] + 1; q.push(v); }
-    }
-    return dist;
-}
-
-// T2. Iterative DFS component labels. No recursion, so a 200k-long chain is fine.
-pair<vector<int>, int> components(const Graph& adj) {
-    const int n = adj.size();
-    vector<int> comp(n, -1);
-    int c = 0;
-    for (int s = 0; s < n; ++s) {
-        if (comp[s] != -1) continue;
-        vector<int> st{s};
-        comp[s] = c;
-        while (!st.empty()) {
-            int u = st.back(); st.pop_back();
-            for (int v : adj[u])
-                if (comp[v] == -1) { comp[v] = c; st.push_back(v); }
-        }
-        ++c;
-    }
-    return {comp, c};
-}
-
-// T3. Kahn's topological sort. Empty order = cycle. Also returns the layer count.
-pair<vector<int>, int> kahn(int n, const vector<pair<int, int>>& edges) {
-    Graph adj(n);
-    vector<int> indeg(n, 0);
-    for (auto [u, v] : edges) { adj[u].push_back(v); ++indeg[v]; }
-    vector<int> order, cur;
-    for (int i = 0; i < n; ++i) if (indeg[i] == 0) cur.push_back(i);
-    int layers = 0;
-    while (!cur.empty()) {
-        ++layers;
-        vector<int> nxt;
-        for (int u : cur) {
-            order.push_back(u);
-            for (int v : adj[u]) if (--indeg[v] == 0) nxt.push_back(v);
-        }
-        cur.swap(nxt);
-    }
-    if ((int)order.size() < n) return {{}, 0};   // some node never reached indegree 0
-    return {order, layers};
-}
-
-// T4. Union-find: path halving + union by size.
-struct DSU {
-    vector<int> parent, sz;
-    int comps;
-    explicit DSU(int n) : parent(n), sz(n, 1), comps(n) { iota(parent.begin(), parent.end(), 0); }
-    int find(int x) {
-        while (parent[x] != x) { parent[x] = parent[parent[x]]; x = parent[x]; }
-        return x;
-    }
-    bool unite(int a, int b) {
-        a = find(a); b = find(b);
-        if (a == b) return false;                // already connected
-        if (sz[a] < sz[b]) swap(a, b);
-        parent[b] = a; sz[a] += sz[b]; --comps;
-        return true;
-    }
-    int size(int x) { return sz[find(x)]; }
-};
-```
-
-**The questions:**
-1. Marking on push means each node enters the queue once, so the cost is O(V + E). Marking on pop lets a node be pushed by every neighbour before it's popped: duplicate work, and with multi-source BFS a node can get a distance from the wrong layer.
-2. A recursive DFS on the 200,000-node chain **segfaulted here (exit 139) at both `-O0` and `-O2`**, with macOS's 8 MB main-thread stack (`ulimit -s` = 8176). Say "I'd use an explicit stack" before the interviewer asks. Tarjan (1192) needs real DFS order, so an iterative version keeps an edge index per frame.
-3. Every node on a cycle, and everything downstream of it, keeps indegree ≥ 1, so it never enters the queue and `order.size() < n`. What's left is exactly the cyclic part plus its descendants. That's how you report which jobs are stuck.
-4. Layers = the number of stages if every job in a layer runs in parallel = the length of the critical path, counted in jobs. It's the lower bound on a build DAG's wall time when every job takes one time unit (2050 uses real durations).
-5. Both together: amortized inverse Ackermann, α(n), which is effectively constant. Path compression alone: O(log n) amortized. Union by size alone: O(log n) worst case.
-6. No. Union-find only knows "same set", not direction. a→b and b→a look the same as a single undirected edge. Use Kahn's or three-colour DFS for directed graphs.
-7. When edges arrive over time and you're asked between arrivals (online), or for "which edge first connects/closes a cycle" questions. BFS is better for a single query on a static graph, or when you need paths or distances. Neither handles deletions well: process them offline, in reverse, as additions.
-
-**Common slips:** forgetting a duplicated source in T1, so it's pushed twice. `vector<int> st{s}` vs `st(s)`: the second makes `s` zeros. Not checking `order.size() == n` in T3. `unite` returning `true` when the roots are equal. Comparing `parent[a]` instead of `find(a)`.
 
 ---
 
@@ -860,8 +629,8 @@ struct DSU {
 6. Read Lock Info (`Who`, `Created`, `Operation`) → confirm that job or runner is dead and nothing else is running → `terraform force-unlock <ID>` → `terraform plan` (not apply) to see what the dead run half-did → import or fix, then apply.
 7. `terraform import <address> <cloud-id>`, or an `import { to = <address>, id = "<id>" }` block, then `terraform plan` (`-generate-config-out=gen.tf` drafts the resource code).
 8. Run it twice; run 2's PLAY RECAP must say `changed=0`. Trap: `--check` skips `command`/`shell`, so a dry run can say 0 when the real run won't.
-9. Count indegrees → queue every 0 → pop, append to the order, decrement neighbours, push any that reach 0 → cycle iff `order.size() < n`.
-10. `find`: while `p[x] != x`: `p[x] = p[p[x]]; x = p[x];` return x. `unite`: `a = find(a), b = find(b)`; equal → false; attach the smaller under the larger, add the sizes, `--comps`, return true.
+9. Push: CI holds cluster credentials and runs `kubectl apply`, and nothing notices drift afterwards. Pull: an agent in the cluster (Argo CD, Flux) reconciles Git to the cluster, so CI needs no cluster credentials, drift is visible or reverted, and rollback is a `git revert`. The costs: secrets need a separate path, and "merged" no longer means "deployed".
+10. One state per environment and per layer (network, cluster, app), split along ownership and rate of change. One big state means slow plans, one lock for everybody, and a blast radius of everything. Share values through outputs published to a parameter store or read with `terraform_remote_state`. Move resources with `moved` blocks or `terraform state mv`.
 
 ---
 
@@ -1021,7 +790,7 @@ Follow-ups: 1. It describes an end state and checks before acting. 2. Restarts o
 ## K9. Mock interviewer sheet (for Claude on Saturday; don't read)
 
 - **Intro (0–5):** 90-second intro. Then: "What does Terraform state store?" (W5) and "Your container takes exactly 30 s to stop on every deploy. Why?" (W3).
-- **Coding (5–40):** 127 cold. Interrupt at minute 12 if no approach has been stated. Follow-ups if done early: bidirectional BFS and why it helps; return the actual path; the word list is 1M words, so what changes in memory?
+- **Scripting (5–40):** "`terraform show -json plan.out` is on stdin. Fail the build if the plan destroys or replaces anything whose type is on a protected list, and print what and why." Interrupt at minute 12 if no approach has been stated. Probe: the shape (`resource_changes[].change.actions`), that a replace is `["delete","create"]` or `["create","delete"]`, a no-op plan, an override for an approved destroy. Follow-up: "Where does this run so that nobody can skip it?"
 - **Design (40–55):** "Design how a feature-flag/config change reaches 50,000 hosts safely in under 10 minutes, with a kill switch." Probe: staged rollout by percentage and region, versioned config, client-side caching with a last-known-good copy, what happens when the config service is down (hosts keep their last-known-good), and how you'd audit it.
 - **Troubleshooting (55–70):** "Since we moved CI to a new runner pool in another VPC, `docker pull` from our registry hangs on large layers and times out, while small images pull fine. `curl` to the registry's `/v2/` works." Hidden: the new VPC's path goes over a tunnel with MTU 1400, ICMP frag-needed is blocked, so PMTUD fails and big TLS records stall (Week 2, F7). Check: `ping -D -s 1372` (macOS) / `ping -M do -s 1372` (Linux) succeeds while `-s 1472` fails; `tcpdump` shows retransmits of full-size segments. Fix: MSS clamping on the tunnel, or allow ICMP type 3 code 4. Prevention: an MTU check in the runner-pool bring-up.
 - **Score** all eight areas with timestamps. Composure: how fast they recover after the minute-12 interrupt.
