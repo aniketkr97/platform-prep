@@ -12,6 +12,7 @@ Each week has one **pack**: questions first, a lab, two troubleshooting drills, 
 | 2 | [Networking](week_packs/week02_networking.md) | dig, curl, ss, tcpdump | Distributed rate limiter |
 | 3 | [Containers](week_packs/week03_containers.md) | Shrink an image, SIGTERM, non-root | Deploy to a VM fleet |
 | 4 | [Kubernetes](week_packs/week04_kubernetes.md) | Probes, OOM, drain, HPA | Multi-tenant platform |
+| 4b | [Advanced Kubernetes](week_packs/week04b_kubernetes_advanced.md) | None: questions and drills only | A 30-cluster fleet |
 | 5 | [CI/CD and infrastructure as code](week_packs/week05_cicd_iac.md) | Pipeline, Terraform locks, Ansible | CI/CD with canary and rollback |
 | 6 | [Observability and reliability](week_packs/week06_observability.md) | SLO alerts in Prometheus · **Gate 2** | Metrics and alerting pipeline |
 | 7 | [Distributed systems](week_packs/week07_distributed_systems.md) | Raft, etcd leases | Lock and lease service |

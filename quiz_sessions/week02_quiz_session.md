@@ -1,28 +1,32 @@
 # Week 2 quiz session: Networking
 
-Last session: 2026-12-29 · Method: Jane Street `socratic-tutor` on `week_packs/week02_networking.md`
+Last session: 2026-12-31 · Method: Jane Street `socratic-tutor` on `week_packs/week02_networking.md`
 
 ## Resume block (paste into a new session after "resume from:")
 
 ```
-Topic: Networking                        overall: 57% (started at 37%)
+Topic: Networking                        overall: 63% (started at 37%)
 1 TCP                    3/5   (started at 2)
 2 DNS                    3/5   (started at 3)
-3 TLS                    3/5   (started at 1)
+3 TLS                    4/5   (started at 1, up on 12-31)
 4 Load balancers         3/5   (started at 2)
 5 Refused/timeout/reset  3/5   (started at 2)
-6 Troubleshooting        2/5   (started at 1)
+6 Troubleshooting        3/5   (started at 1, up on 12-31)
 Target: 4/5 on every row. 4 needs cold answers with no hints.
 
 Covered: handshake and RTT count, DNS path, dig vs getent, missing intermediate,
   L4 vs L7 with gRPC, bind address, silent drops, tcpdump reading, curl -w timings.
-Taught but not passed: TIME-WAIT vs CLOSE-WAIT (swapped both ways, then skipped).
+Dropped at my request on 12-31: TIME-WAIT and CLOSE-WAIT. Don't quiz them.
 Taught but not quizzed: accept queue, DNS TTL, MTU, conntrack, 502/503/504.
 Not covered: reset mid-connection.
-Habit to fix: stops at the cause. The check command is now the most skipped part.
+12-31: missing intermediate clean. Server time from curl -w correct cold after
+  teaching. Shaky: final ACK, dig vs getent (offered a restart as the fix). Failed
+  first try: instant refusal (blamed the firewall again).
+Not tested on 12-31: L4 vs L7 with gRPC.
+Habit to fix: stops at the cause. Better on checks, still not every time.
 Format: interview-style questions only, no sorting quizzes.
-Next session: say the "URL to response" answer cold before opening notes, then the
-  review list below, then the taught-but-not-quizzed topics.
+Next session: refused vs timeout cold with a new scenario, then "URL to response"
+  through to the first byte, then L4 vs L7, then the taught-but-not-quizzed topics.
 ```
 
 ## Say it cold: "What happens when you open https://example.com?"
@@ -48,8 +52,9 @@ First try: 4 step names only. Last try: Communication 3, Design depth 3, just af
 | Works on localhost, refused instantly from outside | Bound to `127.0.0.1`. `ss -tlnp`. Listen on `0.0.0.0` |
 | Connection hangs, tcpdump on the server is empty | Dropped before the host: security group, network ACL or route. Allow the client's IP on that port |
 | Connection hangs, tcpdump shows SYNs but no reply | Dropped on the host. `iptables -L -n -v` or `nft list ruleset` |
-| `Too many open files`, sockets only climb | `CLOSE-WAIT`: the app never closes. `ss -tanp state close-wait`. Fix the leak |
-| `Cannot assign requested address` | Client out of ports, `TIME-WAIT` for 60 s. `ss -tan state time-wait`. Reuse connections |
+| (Dropped) `Too many open files`, sockets only climb | `CLOSE-WAIT`: the app never closes. `ss -tanp state close-wait`. Fix the leak |
+| (Dropped) `Cannot assign requested address` | Client out of ports, `TIME-WAIT` for 60 s. `ss -tan state time-wait`. Reuse connections |
+| `dns=0.004 connect=0.064 tls=0.124 first_byte=0.274` | RTT 60 ms. Server 150 − 60 = 90 ms. Network 184 of 274 ms, so reuse connections first |
 | 502 / 503 / 504 | Bad answer / nobody healthy / too slow |
 
 **Memory hooks:** "The server brings the chain, the client brings the root." · "RST means someone said no, silence means someone dropped it." · "Bind decides where I listen, the firewall decides who gets in." · "`dig` asks DNS, `getent` asks like the app."
